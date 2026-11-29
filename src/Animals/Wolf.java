@@ -20,6 +20,8 @@ public class Wolf extends HomeAnimal {
         pack.addMember(this);
     }
 
+    // ----------- Udseende af ulven ---------------------------
+
     @Override
     public DisplayInformation getInformation() {
         // Sover og er voksen
@@ -40,6 +42,8 @@ public class Wolf extends HomeAnimal {
         }
     }
 
+    // Ting der sker eller tjekkes ved ulven i hvert skridt
+
     @Override
     public void act(World world) {
         // Tiden går: alder stiger med 1, mad og energi falder med 1
@@ -48,9 +52,21 @@ public class Wolf extends HomeAnimal {
 
         updateSleeping(world);
 
-        // Tjekker om kaninen dør (sult eller alderdom)
+        // Tjekker om ulven dør (sult eller alderdom)
         if (die(world)) {
-            // kaninen er død, stop her
+            // ulven er død, stop her
+            return;
+        }
+
+        if (canReproduce(world) && isAsleep() && random.nextInt(20) == 0) {
+            giveBirth(world);
+        }
+
+        if (sleepOrWakeUp(world)) {
+            return;
+        }
+
+        if (fightWolf(world)) {
             return;
         }
 
@@ -63,17 +79,17 @@ public class Wolf extends HomeAnimal {
             return;
         }
 
-        if (!isAsleep()) {
-            Location friend = nearestPackMember(world);
+        Location friend = nearestPackMember(world);
 
-            if (friend != null && distance(world.getLocation(this), friend) > 2) {
-                moveTowards(world, friend);
-            } else {
-                move(world);
-            }
+        if (friend != null && distance(world.getLocation(this), friend) > 2) {
+            moveTowards(world, friend);
+        } else {
+            move(world);
         }
+
     }
 
+    // ----------------- Spiser kanin ------------------
     @Override
     protected boolean eat(World world) {
         Location current = world.getLocation(this);
@@ -92,15 +108,11 @@ public class Wolf extends HomeAnimal {
         return false;
     }
 
-    @Override
-    protected Animal addBaby() {
-        return new Wolf(pack);
-    }
-
-    // Finder nærmeste ulv i flokken (som er på kortet), eller null
+    // -------------- Finder nærmeste ulv i flokken --------------------
     private Location nearestPackMember(World world) {
         Location here = world.getLocation(this);
         Location nearest = null;
+
         for (Wolf other : pack.getMembers()) {
             if (other != this && world.isOnTile(other)) {
                 Location l = world.getLocation(other);
@@ -114,6 +126,7 @@ public class Wolf extends HomeAnimal {
 
     // --------------------------- Ulvens hjem ----------------------
 
+    // Ulven bygger et hjem til flokken
     private void buildWolfHole(World world) {
         Location current = world.getLocation(this);
 
@@ -134,4 +147,67 @@ public class Wolf extends HomeAnimal {
     protected Homes getHome() {
         return pack.getWolfHole();
     }
+
+    // ----------------- Ulvens reproduktion -----------------
+
+    // Tjekker om ulven er i stadn til at reproducere med et pack member
+    @Override
+    protected boolean canReproduce(World world) {
+
+        if (!hasHome() || !isRemoved() || !isAdult()) {
+            return false;
+        }
+
+        for (Wolf member : pack.getMembers()) {
+            if (member != this && member.isRemoved() && member.isAdult()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Ulven føder en baby ved siden af hulen
+    @Override
+    protected void giveBirth(World world) {
+        Location homeLocation = world.getLocation(getHome());
+        Location babyLocation = randomFreeTile(world, homeLocation);
+
+        if (babyLocation != null) {
+            world.setTile(babyLocation, addBaby());
+        }
+        return;
+    }
+
+    @Override
+    protected Animal addBaby() {
+        return new Wolf(pack);
+    }
+
+    // ------------- Kamp med andre ulve ---------------
+
+    private boolean isEnemyOf(Wolf other) {
+        return !pack.getMembers().contains(other);
+    }
+
+    private boolean fightWolf(World world) {
+        Location wolfLocation = world.getLocation(this);
+
+        for (Location l : world.getSurroundingTiles(wolfLocation)) {
+
+            Object wolf = world.getTile(l);
+
+            if (wolf instanceof Wolf enemy && isEnemyOf(enemy)) {
+                if (random.nextInt(2) == 0) {
+                    world.delete(this);
+                    pack.removeMember(this);
+                } else {
+                    world.delete(enemy);
+                    enemy.pack.removeMember(enemy);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
