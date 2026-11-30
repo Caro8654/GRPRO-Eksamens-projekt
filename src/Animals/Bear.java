@@ -3,11 +3,12 @@ package Animals;
 import java.awt.Color;
 
 import java.util.Random;
+
+import Food.Berry;
+import Food.Grass;
 import itumulator.executable.DisplayInformation;
 import itumulator.world.World;
 import itumulator.world.Location;
-import Util.Grass;
-import Util.Berry;
 
 public class Bear extends Animal{
     

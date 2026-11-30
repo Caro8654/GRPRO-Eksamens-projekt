@@ -6,13 +6,14 @@ import java.util.Scanner;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
-import Util.Grass;
 import Animals.Rabbit;
 import Animals.Wolf;
 import Animals.WolfPack;
+import Food.Berry;
+import Food.Grass;
 import Home.Burrow;
 import Animals.Bear;
-import Util.Berry;
+import Food.Carcass;
 
 
 // FileParser omsætter en input-fil til en færdig verden med aktører og elementer
@@ -134,6 +135,20 @@ public class WorldLoader {
                     // Placér et nyt Berry-objekt på feltet
                     w.setTile(l, new Berry());
                 }
+            } else if (type.equals("Carcass")) {
+                for (int i = 0; i < amount; i++) {
+                    // Laver en tilfældig position med x og y
+                    Location l = new Location(r.nextInt(size), r.nextInt(size));
+
+                    // Så længe feltet ikke er tomt (isTileEmpty er false), trækkes en ny tilfældig
+                    // position. Løkken stopper, når et tomt felt er fundet
+                    while (!w.isTileEmpty(l)) {
+                        l = new Location(r.nextInt(size), r.nextInt(size));
+                    }
+                    // Placerer en ny bjørn på det fundne felt
+                    w.setTile(l, new Carcass());
+                }
+
             }
 
             

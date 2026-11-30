@@ -38,7 +38,7 @@ public class TestWolf {
     }
 
     @Test
-    void rabbitDies() {
+    void wolfDies() {
         for (int i = 0; i < 100 && world.contains(wolf); i++) {
             wolf.act(world);
         }
@@ -47,7 +47,7 @@ public class TestWolf {
     }
 
     @Test
-    void rabbitMoves() {
+    void wolfMoves() {
         boolean moved = false;
         for (int i = 0; i < 90 && world.contains(wolf); i++) {
             wolf.act(world);
@@ -103,7 +103,7 @@ public class TestWolf {
     }
 
     @Test
-    void rabbitWakesUpWhenDay() {
+    void wolfWakesUpWhenDay() {
         for (int i = 0; i < 90 && countHoles() == 0; i++) {
             wolf.act(world);
         }
@@ -160,10 +160,10 @@ public class TestWolf {
 
         wolf.giveBirth(world);
 
-        assertEquals(2, countRabbits(), "Kaninen bø have født en unge, så der er 2 kaniner");
+        assertEquals(2, countWolfs(), "Kaninen bø have født en unge, så der er 2 kaniner");
     }
 
-    private int countRabbits() {
+    private int countWolfs() {
         int count = 0;
         int size = world.getSize();
         for (int x = 0; x < size; x++) {

@@ -1,4 +1,4 @@
-package Util;
+package Food;
 
 import itumulator.world.NonBlocking;
 import itumulator.world.World;

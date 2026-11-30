@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import Food.Berry;
 import itumulator.world.Location;
 import itumulator.world.World;
-import Util.Berry;
 
 class TestBerry {
 

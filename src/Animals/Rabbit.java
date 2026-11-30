@@ -3,12 +3,12 @@ package Animals;
 import java.awt.Color;
 import java.util.Random;
 
+import Food.Grass;
 import Home.Burrow;
 import Home.Homes;
 import itumulator.world.Location;
 import itumulator.world.World;
 import itumulator.executable.DisplayInformation;
-import Util.Grass;
 
 // kanin er 2 ting:
 // - Actor: kaninen har en act-metode, som kaldes ved hvert simulationstrin 

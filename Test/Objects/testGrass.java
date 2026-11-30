@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import Food.Grass;
 import itumulator.world.Location;
 import itumulator.world.World;
-import Util.Grass;
 
 class testGrass {
 
