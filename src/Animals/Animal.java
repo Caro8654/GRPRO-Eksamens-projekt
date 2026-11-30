@@ -8,6 +8,7 @@ import itumulator.world.World;
 import itumulator.world.Location;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
+import Food.Carcass;
 
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider {
     private int age;
@@ -18,6 +19,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     private boolean removed;
     private int adultAge;
     private boolean sleeping;
+    private Carcass carcass = new Carcass();
 
     protected Animal(int maxAge, int adultAge) {
         this.age = 0;
@@ -69,7 +71,8 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return sleeping;
     }
 
-    // ---------------------------------- LOKATION, BEVÆGELSE OG EKSISTENS ---------------------------------------
+    // ---------------------------------- LOKATION, BEVÆGELSE OG EKSISTENS
+    // ---------------------------------------
 
     // Flytter dyret til et tilfældigt ledigt felt ved siden af sig
     protected void move(World world) {
@@ -79,7 +82,8 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // Returnerer et tilfældigt ledigt felt ved siden af location, eller null hvis der ikke er noget
+    // Returnerer et tilfældigt ledigt felt ved siden af location, eller null hvis
+    // der ikke er noget
     protected Location randomFreeTile(World world, Location location) {
         Set<Location> free = world.getEmptySurroundingTiles(location);
         if (free.isEmpty()) {
@@ -107,22 +111,34 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
 
         if (best != null) {
-            world.move(this,best);
+            world.move(this, best);
         }
     }
 
     // Dyret dør af sult eller alderdom. Returnerer true, hvis den døde.
-    protected boolean die(World world) {
+    protected boolean shallDie(World world) {
         // Maden er brugt op, eller alderen har nået maksimum
         if (food <= 0 || age >= maxAge || energy <= 0) {
-            // delete fjerner dyret helt fra verdenen
-            world.delete(this);
             return true;
         }
         return false;
     }
 
-    // Fortæller, om dyret er nede i hullet og dermed midlertidigt forsvundet fra hvad vi kan se
+    protected void deadAnimalToCarcass(World world) {
+        if (!isRemoved()) {
+            Location l = world.getLocation(this);
+
+            // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
+            world.delete(this);
+            world.setTile(l, carcass);
+
+        } else if (isRemoved()) {
+            world.delete(this);
+        }
+    }
+
+    // Fortæller, om dyret er nede i hullet og dermed midlertidigt forsvundet fra
+    // hvad vi kan se
     protected boolean isRemoved() {
         return removed;
     }
@@ -131,7 +147,8 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         this.removed = removed;
     }
 
-    // ---------------------- ALT MED REPRODUCERE OG NYE UNGER ------------------------------------------
+    // ---------------------- ALT MED REPRODUCERE OG NYE UNGER
+    // ------------------------------------------
 
     protected boolean canReproduce(World world) {
         Location current = world.getLocation(this);
@@ -158,7 +175,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     protected abstract Animal addBaby();
 
-    //-------------------- Dyrernes hjem -------------------------------
-
+    // -------------------- Dyrernes hjem -------------------------------
 
 }

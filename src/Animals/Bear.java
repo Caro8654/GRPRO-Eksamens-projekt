@@ -49,7 +49,8 @@ public class Bear extends Animal{
         updateSleeping(world);
 
         // Tjekker om bjørnen dør (sult eller alderdom)
-        if (die(world)) {
+        if (shallDie(world)) {
+            deadAnimalToCarcass(world);
             // bjørnen er død, stop her
             return;
         }

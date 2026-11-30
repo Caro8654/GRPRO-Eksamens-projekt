@@ -58,7 +58,8 @@ public class Rabbit extends HomeAnimal {
         updateSleeping(world);
 
         // Tjekker om kaninen dør (sult eller alderdom)
-        if (die(world)) {
+        if (shallDie(world)) {
+            deadAnimalToCarcass(world);
             // kaninen er død, stop her
             return;
         }

@@ -53,8 +53,9 @@ public class Wolf extends HomeAnimal {
         updateSleeping(world);
 
         // Tjekker om ulven dør (sult eller alderdom)
-        if (die(world)) {
-            // ulven er død, stop her
+        if (shallDie(world)) {
+            deadAnimalToCarcass(world);
+            // Ulven er død, stop her
             return;
         }
 
