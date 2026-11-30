@@ -109,7 +109,7 @@ public class Wolf extends HomeAnimal {
     }
 
     // -------------- Finder nærmeste ulv i flokken --------------------
-    private Location nearestPackMember(World world) {
+    protected Location nearestPackMember(World world) {
         Location here = world.getLocation(this);
         Location nearest = null;
 
@@ -127,7 +127,7 @@ public class Wolf extends HomeAnimal {
     // --------------------------- Ulvens hjem ----------------------
 
     // Ulven bygger et hjem til flokken
-    private void buildWolfHole(World world) {
+    protected void buildWolfHole(World world) {
         Location current = world.getLocation(this);
 
         if (world.containsNonBlocking(current) && world.getNonBlocking(current) instanceof Grass) {
