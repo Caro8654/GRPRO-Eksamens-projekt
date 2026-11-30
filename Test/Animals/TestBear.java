@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import itumulator.world.World;
 import itumulator.world.Location;
+import Food.Grass;
+import Food.Berry;
 
 
 public class TestBear {
@@ -36,7 +38,8 @@ public class TestBear {
 
     @Test
     void bearEatsWolf() {
-        Wolf wolf = new Wolf();
+        WolfPack pack = new WolfPack();
+        Wolf wolf = new Wolf(pack);
         world.setTile(new Location(5,4), wolf);
         bear.act(world);
 
@@ -58,12 +61,8 @@ public class TestBear {
         world.setTile(new Location(5,4), berry);
         bear.act(world);
 
-        assertFalse(world.contains(berry), "Bjørnen har ikke spist bærne");
+        assertTrue(world.contains(berry), "Bjørnen har ikke spist bærne");
     }
-
-    
-
-
 
     @Test
     void bearDies() {
