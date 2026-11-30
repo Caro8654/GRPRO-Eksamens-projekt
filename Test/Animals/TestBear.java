@@ -13,13 +13,16 @@ import Food.Grass;
 import Food.Berry;
 
 
+// Tests for Bear. Hver test opretter en ny verden og en ny bjørn i setUp()
 public class TestBear {
     private World world;
     private Location center;
     private Bear bear;
 
+    // ------------------- setUp() kører før hver test -------------------------------
     @BeforeEach
     void setUp() {
+        // Verden på 10x10, og bjørnen starter midt i den på (5,5)
         world = new World(10);
         center = new Location(5, 5);
         world.setCurrentLocation(center);
@@ -27,6 +30,8 @@ public class TestBear {
         world.setTile(center, bear);
     }
 
+   
+    // Kaninen står på et nabofelt. Efter ét skridt skal den være væk fra verdenen
     @Test
     void bearEatsRabbit() {
         Rabbit rabbit = new Rabbit();
@@ -36,6 +41,7 @@ public class TestBear {
         assertFalse(world.contains(rabbit), "Bjørnen har ikke spist kaninen");
     }
 
+    // Ulven skal have en flok (WolfPack), før den kan oprettes
     @Test
     void bearEatsWolf() {
         WolfPack pack = new WolfPack();
@@ -46,6 +52,7 @@ public class TestBear {
         assertFalse(world.contains(wolf), "Bjørnen har ikke spist ulven");
     }
 
+    // Græsset skal slettes fra verdenen, når bjørnen har spist det
     @Test
     void bearEatsGrass() {
         Grass grass = new Grass();
@@ -55,15 +62,26 @@ public class TestBear {
         assertFalse(world.contains(grass), "Bjørnen har ikke spist græsset");
     }
 
-    @Test
-    void bearEatsBerry() {
-        Berry berry = new Berry();
-        world.setTile(new Location(5,4), berry);
-        bear.act(world);
+    // Busken bliver stående i verdenen, men bærrene nulstilles, når bjørnen har spist dem
+@Test
+void bearEatsBerry() {
+    Berry berry = new Berry();
+    world.setTile(new Location(5,4), berry);
 
-        assertTrue(world.contains(berry), "Bjørnen har ikke spist bærne");
+    // Lad bærrene modne (maxRipe = 10), ellers spiser bjørnen dem ikke
+    for (int i = 0; i < 10; i++) {
+        berry.act(world);
     }
+    assertTrue(berry.hasBerries(), "Bærrene burde være modne, før bjørnen spiser dem");
 
+    bear.act(world);
+
+    assertTrue(world.contains(berry), "Busken burde stadig stå i verdenen");
+    assertFalse(berry.hasBerries(), "Bjørnen har ikke spist bærrene");
+}
+
+
+    // Bjørnen har maxAge 100, så efter 100 skridt skal den være død og fjernet
     @Test
     void bearDies() {
         for (int i = 0; i < 100 && world.contains(bear); i++) {
@@ -73,6 +91,7 @@ public class TestBear {
         assertFalse(world.contains(bear), "Bjørnen er ikke død");
     }
 
+    // Bjørnen skal på et tidspunkt stå et andet sted end midten
     @Test
     void bearMoves() {
         boolean moved = false;
@@ -90,6 +109,7 @@ public class TestBear {
 
 
 
+   // Nat: bjørnen skal sove. Dag: bjørnen skal vågne igen
    @Test
 void bearSleepsAtNightAndWakesUpWhenDay() {
     // Lad bjørnen leve lidt, så den får sat sit territorium
@@ -104,6 +124,7 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
     assertFalse(bear.isAsleep(), "Bjørnen er ikke vågnet om dagen");
 }
 
+    // Happy test: bear2 aldres 20 skridt langt væk, og flyttes derefter ved siden af bear
     @Test
     void bearCanReproduceWithAdultNeighbour() {
         Bear bear2 = new Bear();
@@ -112,6 +133,7 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
             bear2.act(world);
         }
 
+        // remove tager den væk fra feltet uden at slette den, så den beholder sin alder
         world.remove(bear2);
         world.setTile(new Location(6, 5), bear2);
 
@@ -119,6 +141,7 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
     }
 
     //Unhappy test
+    // bear2 er nyoprettet og har alder 0, så den er en baby
     @Test
     void bearCannotReproduceWithBabyNeighbour() {
         Bear bear2 = new Bear();
@@ -127,6 +150,7 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
         assertFalse(bear.canReproduce(world), "Bjørnen burde ikke kunne formere sig med en baby nabo");
     }
 
+    // Efter giveBirth skal der være 2 bjørne i verdenen
     @Test
     void bearGivesBirth() {
         bear.giveBirth(world);
@@ -134,6 +158,10 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
         assertEquals(2, countBears(), "Bjørnen bør have født en unge, så der er 2 bjørne");
     }
 
+
+    
+
+    // Tæller bjørne ved at gå alle felter i verdenen igennem
     private int countBears() {
         int count = 0;
         int size = world.getSize();

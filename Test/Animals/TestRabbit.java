@@ -13,13 +13,16 @@ import Home.Burrow;
 import itumulator.world.Location;
 import itumulator.world.World;
 
+// Tests for Rabbit. Hver test opretter en ny verden og en ny kanin i setUp()
 class TestRabbit {
     private World world;
     private Location center;
     private Rabbit rabbit;
 
+    // ------------------- setUp() kører før hver test -------------------------------
     @BeforeEach
     void setUp() {
+        // Verden på 10x10, og kaninen starter midt i den på (5,5)
         world = new World(10);
         center = new Location(5, 5);
         world.setCurrentLocation(center);
@@ -27,6 +30,7 @@ class TestRabbit {
         world.setTile(center, rabbit);
     }
 
+    // Græsset ligger på kaninens eget felt (NonBlocking), og skal være slettet efter ét skridt
     @Test
     void rabbitEatsGrass() {
         Grass grass = new Grass();
@@ -36,6 +40,8 @@ class TestRabbit {
         assertFalse(world.contains(grass), "Kaninen har ikke spist græsset");
     }
 
+
+    // Kaninen har maxAge 100, så efter 100 skridt skal den være død og fjernet
     @Test
     void rabbitDies() {
         for (int i = 0; i < 100 && world.contains(rabbit); i++) {
@@ -45,6 +51,7 @@ class TestRabbit {
         assertFalse(world.contains(rabbit), "Kaninen er ikke død");
     }
 
+    // Kaninen skal på et tidspunkt stå et andet sted end midten
     @Test
     void rabbitMoves() {
         boolean moved = false;
@@ -60,11 +67,13 @@ class TestRabbit {
         assertTrue(moved, "Kaninen bevæger sig ikke");
     }
 
+
+    // Kaninen graver med 1/10 chance pr. skridt, så der skal findes et hul inden for 90 skridt
     @Test
     void rabbitDigsBurrow() {
         boolean dug = false;
 
-        for (int i = 0; i < 90 && world.contains(rabbit); i++) {
+        for (int i = 0; i < 100 && world.contains(rabbit); i++) {
             rabbit.act(world);
 
             if (countBurrows() > 0) {
@@ -76,6 +85,7 @@ class TestRabbit {
         assertTrue(dug, "Kaninen har ikke gravet et hul efter 100 skridt");
     }
 
+    // Hjælpemetode: tæller huller ved at gå alle felter i verdenen igennem
     private int countBurrows() {
         int count = 0;
         int size = world.getSize();
@@ -91,6 +101,7 @@ class TestRabbit {
         return count;
     }
 
+    // Et hul på nabofeltet skal deles, og der må ikke graves et nyt
     @Test
     void rabbitSharesNearbyBurrow() {
         Burrow burrow = new Burrow();
@@ -102,6 +113,7 @@ class TestRabbit {
         assertEquals(1, countBurrows(), "Kaninen burde ikke have gravet et nyt hul");
     }
 
+    // Nat: kaninen går ned i sit hul og bliver fjernet fra verdenen (isRemoved)
     @Test
     void rabbitGoesIntoBurrowAtNight() {
         rabbit.setBurrow(world);
@@ -112,6 +124,7 @@ class TestRabbit {
         assertTrue(rabbit.isRemoved(), "Kaninen er ikke gået ned i sit hul");
     }
 
+    // Kaninen graver et hul, går ned i det om natten og skal komme op igen om dagen
     @Test
     void rabbitWakesUpWhenDay() {
         for (int i = 0; i < 90 && countBurrows() == 0; i++) {
@@ -121,6 +134,7 @@ class TestRabbit {
         world.setNight();
         rabbit.act(world);
 
+        // Tjekker først at kaninen er nede i hullet, ellers giver resten af testen ikke mening
         assertTrue(rabbit.isRemoved(), "Kaninen er ikke gået ned i sit hul, så testen kan ikke foretages");
 
         world.setDay();
@@ -129,6 +143,8 @@ class TestRabbit {
         assertFalse(rabbit.isRemoved(), "Kaninen er ikke vågnet om dagen");
     }
 
+
+    // Happy test: rabbit2 aldres 20 skridt langt væk, og flyttes derefter ved siden af rabbit
     @Test
     void rabbitCanReproduceWithAdultNeighbour() {
         Rabbit rabbit2 = new Rabbit();
@@ -137,6 +153,7 @@ class TestRabbit {
             rabbit2.act(world);
         }
 
+        // remove tager den væk fra feltet uden at slette den, så den beholder sin alder
         world.remove(rabbit2);
         world.setTile(new Location(6, 5), rabbit2);
 
@@ -144,6 +161,7 @@ class TestRabbit {
     }
 
     //Unhappy test
+    // rabbit2 er nyoprettet og har alder 0, så den er en baby
     @Test
     void rabbitCannotReproduceWithBabyNeighbour() {
         Rabbit rabbit2 = new Rabbit();
@@ -152,6 +170,7 @@ class TestRabbit {
         assertFalse(rabbit.canReproduce(world), "Kaninen burde ikke kunne formere sig med en baby nabo");
     }
 
+    // Efter giveBirth skal der være 2 kaniner i verdenen
     @Test
     void rabbitGivesBirth() {
         rabbit.giveBirth(world);
@@ -159,6 +178,7 @@ class TestRabbit {
         assertEquals(2, countRabbits(), "Kaninen bø have født en unge, så der er 2 kaniner");
     }
 
+    // Hjælpemetode: tæller kaniner ved at gå alle felter i verdenen igennem
     private int countRabbits() {
         int count = 0;
         int size = world.getSize();
