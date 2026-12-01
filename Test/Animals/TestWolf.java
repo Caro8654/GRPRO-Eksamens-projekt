@@ -12,22 +12,28 @@ import itumulator.world.Location;
 
 import Home.WolfHole;
 
+// Tests for Wolf. Hver test opretter en ny verden, en ny flok og en ny ulv i setUp()
 public class TestWolf {
     private World world;
     private Location center;
     private Wolf wolf;
     private WolfPack pack;
 
+    // ------------------- setUp() kører før hver test -------------------------------
     @BeforeEach
     void setUp() {
+        // Verden på 10x10, og ulven starter midt i den på (5,5)
         world = new World(10);
         center = new Location(5, 5);
         world.setCurrentLocation(center);
+        // Ulven skal have en flok (WolfPack), før den kan oprettes
         pack = new WolfPack();
         wolf = new Wolf(pack);
         world.setTile(center, wolf);
     }
 
+
+    // Kaninen står på et nabofelt. Efter ét skridt skal den være væk fra verdenen
     @Test
     void wolfEatsRabbit() {
         Rabbit rabbit = new Rabbit();
@@ -37,6 +43,8 @@ public class TestWolf {
         assertFalse(world.contains(rabbit), "Ulven har ikke spist kaninen");
     }
 
+
+    // Ulven har en maxAge, så efter 100 skridt skal den være død og fjernet
     @Test
     void wolfDies() {
         for (int i = 0; i < 100 && world.contains(wolf); i++) {
@@ -46,6 +54,7 @@ public class TestWolf {
         assertFalse(world.contains(wolf), "Ulven er ikke død");
     }
 
+    // Ulven skal på et tidspunkt stå et andet sted end midten
     @Test
     void wolfMoves() {
         boolean moved = false;
@@ -61,6 +70,8 @@ public class TestWolf {
         assertTrue(moved, "Ulven bevæger sig ikke");
     }
 
+
+    // Ulven skal have gravet et hul inden for 90 skridt
     @Test
     void wolfDigsHole() {
         boolean dug = false;
@@ -77,6 +88,7 @@ public class TestWolf {
         assertTrue(dug, "Ulven har ikke gravet et hul efter 100 skridt");
     }
 
+    // Hjælpemetode: tæller ulvehuller ved at gå alle felter i verdenen igennem
     private int countHoles() {
         int count = 0;
         int size = world.getSize();
@@ -92,6 +104,8 @@ public class TestWolf {
         return count;
     }
 
+
+    // Nat: ulven går ned i sit hul og bliver fjernet fra verdenen (isRemoved)
     @Test
     void wolfGoesIntoHoleAtNight() {
         wolf.buildWolfHole(world);
@@ -102,6 +116,7 @@ public class TestWolf {
         assertTrue(wolf.isRemoved(), "Ulven er ikke gået ned i sit hul");
     }
 
+    // Ulven graver et hul, går ned i det om natten og skal komme op igen om dagen
     @Test
     void wolfWakesUpWhenDay() {
         for (int i = 0; i < 90 && countHoles() == 0; i++) {
@@ -111,6 +126,7 @@ public class TestWolf {
         world.setNight();
         wolf.act(world);
 
+        // Tjekker først at ulven er nede i hullet, ellers giver resten af testen ikke mening
         assertTrue(wolf.isRemoved(), "Ulven er ikke gået ned i sit hul, så testen kan ikke foretages");
 
         world.setDay();
@@ -119,6 +135,8 @@ public class TestWolf {
         assertFalse(wolf.isRemoved(), "Ulven er ikke vågnet om dagen");
     }
 
+
+    // Happy test: begge ulve aldres 20 skridt, og går derefter ned i flokkens hul
     @Test
     void wolfCanReproduceWithAdultMemberInHole() {
         Wolf wolf2 = new Wolf(pack);
@@ -130,6 +148,7 @@ public class TestWolf {
             wolf2.act(world);
         }
 
+        // Flokken får et hul, og begge ulve sættes til at være nede i det
         pack.setWolfHole(new WolfHole());
 
         wolf.setRemoved(true);
@@ -139,6 +158,7 @@ public class TestWolf {
     }
 
     //Unhappy test
+    // wolf2 er nyoprettet og har alder 0, så den er en baby
     @Test
     void wolfCanReproduceWithBabyMemberInHole() {
         Wolf wolf2 = new Wolf(pack);
@@ -152,8 +172,10 @@ public class TestWolf {
         assertFalse(wolf.canReproduce(world), "Ulven burde ikke kunne formere sig med en baby nabo");
     }
 
+    // Efter giveBirth skal der være 2 ulve i verdenen
     @Test
     void wolfGivesBirth() {
+        // Flokken skal have et hul, som ungen kan blive født i
         WolfHole hole = new WolfHole();
         world.setTile(center, hole);
         pack.setWolfHole(hole);
@@ -163,6 +185,7 @@ public class TestWolf {
         assertEquals(2, countWolfs(), "Kaninen bø have født en unge, så der er 2 kaniner");
     }
 
+    // Hjælpemetode: tæller ulve ved at gå alle felter i verdenen igennem
     private int countWolfs() {
         int count = 0;
         int size = world.getSize();
@@ -178,6 +201,8 @@ public class TestWolf {
         return count;
     }
 
+
+    // wolf2 står tæt på (5,4), og wolf3 langt væk (0,0). Den tætteste skal findes
     @Test 
     void nearestPackmemberIsClosest() {
         Wolf wolf2 = new Wolf(pack);
@@ -189,11 +214,13 @@ public class TestWolf {
         assertEquals(new Location(5,4), wolf.nearestPackMember(world), "Ulvene finder ikke den tætteste i flokken");
     }
 
+    // Ikke skrevet endnu
     @Test 
     void wolfMovesTowardsClosestPackMember() {
 
     }
 
+    // Ulve fra to forskellige flokke kæmper, og præcis én af dem skal være væk bagefter
     @Test 
     void wolvesFromDifferentPacksFight() {
         WolfPack pack2 = new WolfPack();
@@ -202,6 +229,7 @@ public class TestWolf {
 
         wolf.act(world);
 
+        // != er true, hvis kun den ene af de to stadig er i verdenen
         assertTrue(world.contains(wolf) != world.contains(wolf2), "Ulve fra 2 forskellige flokke kæmper ikke");
     }
 }
