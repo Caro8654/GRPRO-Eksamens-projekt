@@ -9,6 +9,7 @@ import itumulator.world.World;
 import itumulator.world.Location;
 import Home.Homes;
 import Home.WolfHole;
+import Food.Carcass;
 
 public class Wolf extends HomeAnimal {
     private WolfPack pack;
@@ -71,7 +72,8 @@ public class Wolf extends HomeAnimal {
             return;
         }
 
-        if (eat(world)) {
+        if (hunt(world)) {
+            eatCarcass(world);
             return;
         }
 
@@ -90,9 +92,8 @@ public class Wolf extends HomeAnimal {
 
     }
 
-    // ----------------- Spiser kanin ------------------
-    @Override
-    protected boolean eat(World world) {
+    // ----------------- Jagt og spis ------------------
+    protected boolean hunt(World world) {
         Location current = world.getLocation(this);
 
         // Går alle felter rundt om ulven igennem
@@ -100,9 +101,10 @@ public class Wolf extends HomeAnimal {
             // getTile giver det, der står på feltet (null hvis feltet er tomt)
             Object thing = world.getTile(l);
 
-            if (thing instanceof Rabbit) {
-                world.delete(thing);
-                addFoodEnergy();
+            if (thing instanceof Rabbit rabbit) {
+                rabbit.deadAnimalToCarcass(world);
+                return true;
+            } else if (thing instanceof Carcass) {
                 return true;
             }
         }
@@ -199,16 +201,22 @@ public class Wolf extends HomeAnimal {
 
             if (wolf instanceof Wolf enemy && isEnemyOf(enemy)) {
                 if (random.nextInt(2) == 0) {
-                    world.delete(this);
-                    pack.removeMember(this);
+                    deadAnimalToCarcass(world);
                 } else {
-                    world.delete(enemy);
-                    enemy.pack.removeMember(enemy);
+                    enemy.deadAnimalToCarcass(world);
                 }
                 return true;
             }
         }
         return false;
+    }
+
+    // ---------- Ulvens eksistens ----------
+
+    @Override 
+    protected void deadAnimalToCarcass(World world) {
+        super.deadAnimalToCarcass(world);
+        pack.removeMember(this);
     }
 
 }

@@ -19,7 +19,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     private boolean removed;
     private int adultAge;
     private boolean sleeping;
-    private Carcass carcass = new Carcass();
 
     protected Animal(int maxAge, int adultAge) {
         this.age = 0;
@@ -44,7 +43,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     // Maden falder med 1
     protected void foodEnergy() {
-        food--;
         energy--;
     }
 
@@ -53,11 +51,27 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     // Tjekker om dyrene kan spise, og gør så dyrene spiser maden
-    protected abstract boolean eat(World world);
+    protected abstract boolean hunt(World world);
+
+    protected boolean eatCarcass(World world) {
+        Location current = world.getLocation(this);
+
+        // Går alle felter rundt om ulven igennem
+        for (Location l : world.getSurroundingTiles(current)) {
+            // getTile giver det, der står på feltet (null hvis feltet er tomt)
+            Object thing = world.getTile(l);
+        
+            if (thing instanceof Carcass carcass) {
+                carcass.takeBite();
+                addFoodEnergy();
+                return true;
+            }
+        }
+        return false;
+    }
 
     // Giver dyrene mere mad
     protected void addFoodEnergy() {
-        food = food + 10;
         energy = energy + 10;
     }
 
@@ -118,7 +132,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     // Dyret dør af sult eller alderdom. Returnerer true, hvis den døde.
     protected boolean shallDie(World world) {
         // Maden er brugt op, eller alderen har nået maksimum
-        if (food <= 0 || age >= maxAge || energy <= 0) {
+        if (age >= maxAge || energy <= 0) {
             return true;
         }
         return false;
@@ -130,7 +144,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
             // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
             world.delete(this);
-            world.setTile(l, carcass);
+            world.setTile(l, new Carcass(1));
 
         } else if (isRemoved()) {
             world.delete(this);
@@ -174,7 +188,5 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     protected abstract Animal addBaby();
-
-    // -------------------- Dyrernes hjem -------------------------------
 
 }

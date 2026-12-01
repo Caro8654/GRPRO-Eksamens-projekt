@@ -6,6 +6,8 @@ import java.util.Random;
 
 import Food.Berry;
 import Food.Grass;
+import Food.Carcass;
+import Animals.WolfPack;
 import itumulator.executable.DisplayInformation;
 import itumulator.world.World;
 import itumulator.world.Location;
@@ -60,12 +62,13 @@ public class Bear extends Animal{
         territoryCenter = world.getLocation(this);
         }
 
-    if (world.isNight()){
+        if (world.isNight()){
             moveHome(world);
             return;
         }
 
-        if (eat(world)) {
+        if (hunt(world)) {
+            eatCarcass(world);
             return;
         }
         
@@ -78,7 +81,7 @@ public class Bear extends Animal{
     }
 
     @Override
-protected boolean eat(World world) {
+    protected boolean hunt(World world) {
     Location current = world.getLocation(this);
 
     // Går alle felter rundt om ulven igennem
@@ -86,28 +89,31 @@ protected boolean eat(World world) {
         // getTile giver det, der står på feltet (null hvis feltet er tomt)
         Object thing = world.getTile(l);
 
-        if (thing instanceof Rabbit) {
-            world.delete(thing);
-            addFoodEnergy();
+        if (thing instanceof Rabbit rabbit) {
+            rabbit.deadAnimalToCarcass(world);
             return true;
-        } else if (thing instanceof Wolf) {
-            world.delete(thing);
-            addFoodEnergy();
+
+        } else if (thing instanceof Wolf wolf) {
+            wolf.deadAnimalToCarcass(world);
             return true;
+
         } else if (thing instanceof Grass) {
             world.delete(thing);
             addFoodEnergy();
             return true;
+
         } else if (thing instanceof Berry && ((Berry) thing).hasBerries()) {
             ((Berry) thing).eatBerrie();
             addFoodEnergy();
             return true;
-        } 
+        } else if (thing instanceof Carcass) {
+            return true;
+        }
     }
     return false;
 }
 
-private boolean hasHome (World world){
+    private boolean hasHome (World world){
         // Har bjørnen intet territorium, gør den ikke noget
         if (territoryCenter == null) {
             return false;
@@ -116,7 +122,7 @@ private boolean hasHome (World world){
     }
 
 
-private void moveHome (World world) {
+    private void moveHome (World world) {
         // Har bjørnen intet territorium, gør den ikke noget
         if (!hasHome(world)) {
             return;
@@ -137,14 +143,8 @@ private void moveHome (World world) {
         // Ellers står der en anden kanin på hullet, og så venter den til næste skridt
     }
 
-
-
     @Override
     protected Animal addBaby() {
         return new Bear();
     }
-
-    
-
-    
 }

@@ -3,6 +3,7 @@ package Animals;
 import java.awt.Color;
 import java.util.Random;
 
+import Food.Carcass;
 import Food.Grass;
 import Home.Burrow;
 import Home.Homes;
@@ -70,9 +71,10 @@ public class Rabbit extends HomeAnimal {
 
         // dag: gør én ting, i prioriteret rækkefølge
         // 1. Spis græs, hvis den kan
-        if (eat(world)) {
+        if (hunt(world)) {
             return;
         }
+
         // 2. Hvis den ikke har et hul, er der 1/10 chance for, at den graver eller
         // deler et hul
         if (!hasHome() && random.nextInt(10) == 0) {
@@ -92,7 +94,7 @@ public class Rabbit extends HomeAnimal {
 
     @Override
     // Spiser græs, hvis kaninen står på noget. Returnerer true, hvis den spiste.
-    protected boolean eat(World world) {
+    protected boolean hunt(World world) {
         Location current = world.getLocation(this);
 
         // Tjekker om der ligger et NonBlocking-objekt på kaninens eget felt
@@ -107,6 +109,20 @@ public class Rabbit extends HomeAnimal {
             }
         }
         return false;
+    }
+
+    @Override
+    protected void deadAnimalToCarcass(World world) {
+        if (!isRemoved()) {
+            Location l = world.getLocation(this);
+
+            // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
+            world.delete(this);
+            world.setTile(l, new Carcass(2));
+
+        } else if (isRemoved()) {
+            world.delete(this);
+        }
     }
 
     // ------------------------------- ALT DER HAR MED DYRETS HJEM AT GØRE ------------------------------------

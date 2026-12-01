@@ -146,7 +146,7 @@ public class WorldLoader {
                         l = new Location(r.nextInt(size), r.nextInt(size));
                     }
                     // Placerer en ny bjørn på det fundne felt
-                    w.setTile(l, new Carcass());
+                    w.setTile(l, new Carcass(5));
                 }
 
             }
