@@ -118,7 +118,7 @@ public class Rabbit extends HomeAnimal {
 
             // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
             world.delete(this);
-            world.setTile(l, new Carcass(2));
+            world.setTile(l, new Carcass(5, false));
 
         } else if (isRemoved()) {
             world.delete(this);

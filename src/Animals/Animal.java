@@ -144,7 +144,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
             // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
             world.delete(this);
-            world.setTile(l, new Carcass(1));
+            world.setTile(l, new Carcass(10, false));
 
         } else if (isRemoved()) {
             world.delete(this);

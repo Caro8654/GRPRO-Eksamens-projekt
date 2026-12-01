@@ -50,16 +50,25 @@ public class WorldLoader {
             }
 
             // Første del er typen: grass, rabbit eller burrow
-            String type = input[0];
+            String type = input[0].toLowerCase();
+
+            boolean hasFungi = input.length > 2 && input[1].equalsIgnoreCase("fungi");
+            String amountText;
+
+            if (hasFungi) {
+                amountText = input[2];
+            } else {
+                amountText = input[1];
+            }
 
             // Variabel til antallet, der skal tilføjes
             int amount;
 
-            // Tjekker om andet led indeholder en bindestreg, altså om det er et interval
+            // Tjekker om leddet indeholder en bindestreg, altså om det er et interval
             // som "10-20"
-            if (input[1].contains("-")) {
+            if (amountText.contains("-")) {
                 // Deler "10-20" op i "10" og "20" og laver dem til heltallene min og max
-                String[] range = input[1].split("-");
+                String[] range = amountText.split("-");
                 int min = Integer.parseInt(range[0]);
                 int max = Integer.parseInt(range[1]);
                 // Vælger et tilfældigt tal mellem min og max, begge inkluderet.
@@ -67,7 +76,7 @@ public class WorldLoader {
                 amount = min + r.nextInt(max - min + 1);
             } else {
                 // Ingen bindestreg betyder et fast tal, som laves om til et heltal
-                amount = Integer.parseInt(input[1]);
+                amount = Integer.parseInt(amountText);
             }
 
             if (type.equals("grass")) {
@@ -135,7 +144,7 @@ public class WorldLoader {
                     // Placér et nyt Berry-objekt på feltet
                     w.setTile(l, new Berry());
                 }
-            } else if (type.equals("Carcass")) {
+            } else if (type.equals("carcass")) {
                 for (int i = 0; i < amount; i++) {
                     // Laver en tilfældig position med x og y
                     Location l = new Location(r.nextInt(size), r.nextInt(size));
@@ -145,13 +154,10 @@ public class WorldLoader {
                     while (!w.isTileEmpty(l)) {
                         l = new Location(r.nextInt(size), r.nextInt(size));
                     }
-                    // Placerer en ny bjørn på det fundne felt
-                    w.setTile(l, new Carcass(5));
+                    // Placerer et nyt ådsel på det fundne felt
+                    w.setTile(l, new Carcass(10, hasFungi));
                 }
-
             }
-
-            
         }
         
         s.close();
