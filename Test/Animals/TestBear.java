@@ -108,10 +108,9 @@ void bearEatsBerry() {
     }
 
 
-
    // Nat: bjørnen skal sove. Dag: bjørnen skal vågne igen
    @Test
-void bearSleepsAtNightAndWakesUpWhenDay() {
+    void bearSleepsAtNightAndWakesUpWhenDay() {
     // Lad bjørnen leve lidt, så den får sat sit territorium
     bear.act(world);
 
@@ -122,7 +121,7 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
     world.setDay();
     bear.act(world);
     assertFalse(bear.isAsleep(), "Bjørnen er ikke vågnet om dagen");
-}
+    }
 
     // Happy test: bear2 aldres 20 skridt langt væk, og flyttes derefter ved siden af bear
     @Test
@@ -176,8 +175,4 @@ void bearSleepsAtNightAndWakesUpWhenDay() {
 
         return count;
     }
-
-
-
-
 }
