@@ -15,9 +15,10 @@ public class Fungi implements Actor, DynamicDisplayInformationProvider{
     private boolean large;
 
     public Fungi(boolean large) {
+        this.large = large;
         this.maxAge = setMaxAge();
         this.age = 0;
-        this.large = large;
+        
     }
 
     @Override 

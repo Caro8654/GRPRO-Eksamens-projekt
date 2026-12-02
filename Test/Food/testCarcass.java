@@ -37,6 +37,6 @@ public class testCarcass {
             carcass.takeBite();
         }
 
-        assertFalse();
+        assertFalse(world.contains(carcass), "Ådslet burde være væk, når alt kødet er spist");
     }
 }
