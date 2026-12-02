@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import itumulator.world.World;
 import itumulator.world.Location;
+import Food.Carcass;
 
 
 // Tests for Fungi. Hver test opretter en ny verden i setUp()
@@ -74,5 +75,39 @@ public class TestFungi {
         }
 
         assertTrue(world.contains(fungi), "Den lille svamp burde stadig leve efter 9 skridt");
+    }
+
+    @Test 
+    void fungiSpreadsToOtherCarcass() {
+        Fungi fungi = new Fungi(true);
+        world.setTile(center, fungi);
+
+        Carcass carcass1 = new Carcass(10, false);
+        world.setTile(new Location(5,6), carcass1);
+
+        Carcass carcass2 = new Carcass(10, false);
+        world.setTile(new Location(5,7), carcass2);
+
+        Carcass carcass3 = new Carcass(10, false);
+        world.setTile(new Location(5,8), carcass3);
+
+        fungi.act(world);
+
+        assertTrue(carcass1.carcassHasFungi(), "Fungi burde kunne smitte omkringliggende carcass med radius 3");
+        assertTrue(carcass2.carcassHasFungi(), "Fungi burde kunne smitte omkringliggende carcass med radius 3");
+        assertTrue(carcass3.carcassHasFungi(), "Fungi burde kunne smitte omkringliggende carcass med radius 3");
+    }
+
+    @Test 
+    void fungiDoesNotSpreadToMoreThan3Radius() {
+        Fungi fungi = new Fungi(true);
+        world.setTile(center, fungi);
+
+        Carcass carcass = new Carcass(10, false);
+        world.setTile(new Location(5,9), carcass);
+
+        fungi.act(world);
+
+        assertFalse(carcass.carcassHasFungi(), "Fungi burde ikke kunne smitte ådsler der er mere en 3 radius væk");
     }
 }
