@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import itumulator.world.World;
 import itumulator.world.Location;
-
 import Home.WolfHole;
+import Food.Carcass;
 
 // Tests for Wolf. Hver test opretter en ny verden, en ny flok og en ny ulv i setUp()
 public class TestWolf {
@@ -35,12 +35,22 @@ public class TestWolf {
 
     // Kaninen står på et nabofelt. Efter ét skridt skal den være væk fra verdenen
     @Test
-    void wolfEatsRabbit() {
+    void wolfHuntsRabbit() {
         Rabbit rabbit = new Rabbit();
         world.setTile(new Location(5,4), rabbit);
         wolf.act(world);
 
-        assertFalse(world.contains(rabbit), "Ulven har ikke spist kaninen");
+        assertFalse(world.contains(rabbit), "Ulven har ikke jagtet og dræbt kaninen");
+    }
+
+    @Test 
+    void wolfEatsCarcass() {
+        Carcass carcass = new Carcass(5, false);
+        world.setTile(new Location(5,4), carcass);
+
+        wolf.eatCarcass(world);
+
+        assertEquals(4, carcass.getMeat(), "Ulven burde have taget en bid af ådslet");
     }
 
 
@@ -160,7 +170,7 @@ public class TestWolf {
     //Unhappy test
     // wolf2 er nyoprettet og har alder 0, så den er en baby
     @Test
-    void wolfCanReproduceWithBabyMemberInHole() {
+    void wolfCannotReproduceWithBabyMemberInHole() {
         Wolf wolf2 = new Wolf(pack);
         world.setTile(new Location(6, 5), wolf2);
 
@@ -231,5 +241,14 @@ public class TestWolf {
 
         // != er true, hvis kun den ene af de to stadig er i verdenen
         assertTrue(world.contains(wolf) != world.contains(wolf2), "Ulve fra 2 forskellige flokke kæmper ikke");
+    }
+
+    @Test 
+    void deadWolfIsRemovedFromPack() {
+        for (int i = 0; i < 50; i++) {
+            wolf.act(world);
+        }
+
+        assertFalse(pack.getMembers().contains(wolf), "Ulven bør fjernes fra flokken når den dør");
     }
 }

@@ -11,6 +11,7 @@ import itumulator.world.World;
 import itumulator.world.Location;
 import Food.Grass;
 import Food.Berry;
+import Food.Carcass;
 
 
 // Tests for Bear. Hver test opretter en ny verden og en ny bjørn i setUp()
@@ -33,23 +34,33 @@ public class TestBear {
    
     // Kaninen står på et nabofelt. Efter ét skridt skal den være væk fra verdenen
     @Test
-    void bearEatsRabbit() {
+    void bearHuntsRabbit() {
         Rabbit rabbit = new Rabbit();
         world.setTile(new Location(5,4), rabbit);
         bear.act(world);
 
-        assertFalse(world.contains(rabbit), "Bjørnen har ikke spist kaninen");
+        assertFalse(world.contains(rabbit), "Bjørnen har ikke jagtet og dræbt kaninen");
     }
 
     // Ulven skal have en flok (WolfPack), før den kan oprettes
     @Test
-    void bearEatsWolf() {
+    void bearHunstWolf() {
         WolfPack pack = new WolfPack();
         Wolf wolf = new Wolf(pack);
         world.setTile(new Location(5,4), wolf);
         bear.act(world);
 
-        assertFalse(world.contains(wolf), "Bjørnen har ikke spist ulven");
+        assertFalse(world.contains(wolf), "Bjørnen har ikke jagtet og dræbt ulven");
+    }
+
+    @Test 
+    void bearEatsCarcass() {
+        Carcass carcass = new Carcass(5, false);
+        world.setTile(new Location(5,4), carcass);
+
+        bear.eatCarcass(world);
+
+        assertEquals(4, carcass.getMeat(), "Bjørnen burde have taget en bid af ådslet");
     }
 
     // Græsset skal slettes fra verdenen, når bjørnen har spist det
