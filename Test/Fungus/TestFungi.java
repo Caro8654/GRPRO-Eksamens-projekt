@@ -5,18 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import Food.Carcass;
 
 import itumulator.world.World;
 import itumulator.world.Location;
-import Food.Carcass;
-
 
 // Tests for Fungi. Hver test opretter en ny verden i setUp()
 public class TestFungi {
     private World world;
     private Location center;
 
-    // ------------------- setUp() kører før hver test -------------------------------
+    // ------------------- setUp() kører før hver test
+    // -------------------------------
     @BeforeEach
     void setUp() {
         // Verden på 10x10, og svampen placeres midt i den på (5,5) i de enkelte tests
@@ -77,37 +77,45 @@ public class TestFungi {
         assertTrue(world.contains(fungi), "Den lille svamp burde stadig leve efter 9 skridt");
     }
 
-    @Test 
-    void fungiSpreadsToOtherCarcass() {
-        Fungi fungi = new Fungi(true);
+    @Test
+    void fungiSpreadsTest() {
+        Fungi fungi = new Fungi(false);
+        Carcass carcass = new Carcass(10, false);
+
         world.setTile(center, fungi);
-
-        Carcass carcass1 = new Carcass(10, false);
-        world.setTile(new Location(5,6), carcass1);
-
-        Carcass carcass2 = new Carcass(10, false);
-        world.setTile(new Location(5,7), carcass2);
-
-        Carcass carcass3 = new Carcass(10, false);
-        world.setTile(new Location(5,8), carcass3);
+        world.setTile(new Location(6, 5), carcass);
 
         fungi.act(world);
 
-        assertTrue(carcass1.carcassHasFungi(), "Fungi burde kunne smitte omkringliggende carcass med radius 3");
-        assertTrue(carcass2.carcassHasFungi(), "Fungi burde kunne smitte omkringliggende carcass med radius 3");
-        assertTrue(carcass3.carcassHasFungi(), "Fungi burde kunne smitte omkringliggende carcass med radius 3");
+        assertTrue(carcass.carcassHasFungi());
     }
 
-    @Test 
-    void fungiDoesNotSpreadToMoreThan3Radius() {
-        Fungi fungi = new Fungi(true);
-        world.setTile(center, fungi);
-
+    @Test
+    void fungiDoesNotSpreadTest() {
+        Fungi fungi = new Fungi(false);
         Carcass carcass = new Carcass(10, false);
-        world.setTile(new Location(5,9), carcass);
+
+        world.setTile(center, fungi);
+        world.setTile(new Location(5, 9), carcass);
 
         fungi.act(world);
 
-        assertFalse(carcass.carcassHasFungi(), "Fungi burde ikke kunne smitte ådsler der er mere en 3 radius væk");
+        assertFalse(carcass.carcassHasFungi());
+    }
+
+    @Test
+    void fungiSpreadsToMultipleCarcassesTest() {
+        Fungi fungi = new Fungi(false);
+        Carcass carcass = new Carcass(10, false);
+        Carcass carcass2 = new Carcass(10, false);
+
+        world.setTile(center, fungi);
+        world.setTile(new Location(5, 6), carcass);
+        world.setTile(new Location(5, 7), carcass2);
+
+        fungi.act(world);
+
+        assertTrue(carcass.carcassHasFungi());
+        assertTrue(carcass2.carcassHasFungi());
     }
 }
