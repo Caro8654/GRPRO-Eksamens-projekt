@@ -88,7 +88,7 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider{
         return false;
     }
 
-    private boolean carcassHasFungi() {
+    public boolean carcassHasFungi() {
         return hasFungi;
     }
 
