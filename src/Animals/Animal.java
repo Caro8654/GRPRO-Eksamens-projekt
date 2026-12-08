@@ -10,57 +10,99 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import Food.Carcass;
 
+/**
+ * Animal klassen er en abstrakt superklasse som alle dyrerne arver fra. Den
+ * indeholder metoder som dækker over de egenskaber alle dyrerne har. Det er
+ * egenskaber såsom om de kan reproducere, og
+ * hvis ja, så reproducere sig. Det er også forskellige måder eller steder at
+ * bevæge sig mod og andet ift. lokationer. Til sidst er det ting så simple som
+ * at de bliver ældre, at de sover eller spiser.
+ * 
+ */
+
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider {
     private int age;
     private int energy;
-    private int food;
     private int maxAge;
     private Random random = new Random();
     private boolean removed;
     private int adultAge;
     private boolean sleeping;
 
+    /**
+     * Når et nyt dyr oprettes skal de have givet en maxAge og en adultAge. Dyret
+     * starter med en alder på 0 og et energiniveau på 100.
+     * 
+     * @param maxAge   er den alder de forskellige dyr max kan blive før de dør.
+     * @param adultAge er den alder de forskellige dyr bliver voksne på.
+     */
     protected Animal(int maxAge, int adultAge) {
         this.age = 0;
         this.energy = 100;
-        this.food = 100;
         this.maxAge = maxAge;
         this.adultAge = adultAge;
         this.sleeping = false;
         this.removed = false;
     }
 
-    // Alderen stiger med 1
+    /**
+     * Dyret bliver 1 år ældre og mister dermed også 1 energi.
+     */
     protected void ageEnergy() {
         age++;
         energy--;
     }
 
-    // Gør alderen tilgængelig for andre dyr
+    /**
+     * Metoden returnerer dyrets alder.
+     * 
+     * @return dyrets alder.
+     */
     protected int getAge() {
         return age;
     }
 
-    // Maden falder med 1
+    /**
+     * Dyrets energi går ned med 1.
+     */
     protected void foodEnergy() {
         energy--;
     }
 
+    /**
+     * Metoden tjekker om dyret er voksen ved at se om alderen er større eller det
+     * samme som alderen for hvornår dyret skal blive voksen.
+     * 
+     * @return true hvis dyret er voksen, ellers return false.
+     */
     protected boolean isAdult() {
         return age >= adultAge;
     }
 
-    // Tjekker om dyrene kan spise, og gør så dyrene spiser maden
+    /**
+     * Hunt er en abstract metode som alle subklasser skal implementere.
+     * Hunt-metoden er en metode hvor dyret søger efter mad eller andre dyr.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     * @return true hvis dyret fandt noget mad omkring sig, ellers returner false.
+     */
     protected abstract boolean hunt(World world);
 
+    /**
+     * Metoden eatCarcass tjekker om der på felterne rundt om dyret ligger et ådsel
+     * som kan spises. Hvis der gør det spiser dyret en bid af ådslet og får mere
+     * energi, og hvis ikke så sker der ikke noget.
+     * 
+     * @param world verdenen dyret befinder sig i
+     * @return true hvis der er et ådsel omkring dyret som det kan spise, ellers
+     *         return false.
+     */
     protected boolean eatCarcass(World world) {
         Location current = world.getLocation(this);
 
-        // Går alle felter rundt om ulven igennem
         for (Location l : world.getSurroundingTiles(current)) {
-            // getTile giver det, der står på feltet (null hvis feltet er tomt)
             Object thing = world.getTile(l);
-        
+
             if (thing instanceof Carcass carcass) {
                 carcass.takeBite();
                 addFoodEnergy();
@@ -70,25 +112,39 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return false;
     }
 
-    // Giver dyrene mere mad
+    /**
+     * Metoden addFoodEnergy tillægger dyret 10 energi når det spiser mad.
+     */
     protected void addFoodEnergy() {
         energy = energy + 10;
     }
 
-    // Tjekker om dyret sover, hvilket det gør når det er nat
+    /**
+     * Metoden updateSleeping opdaterer om dyret sover, hvilket det gør når det er
+     * nat.
+     * 
+     * @param world verdenen dyret lever i.
+     */
     protected void updateSleeping(World world) {
         sleeping = world.isNight();
     }
 
-    // Returnere om dyret sover
+    /**
+     * Denne metode returnerer om dyret sover.
+     * 
+     * @return true hvis dyret sover, ellers returner false.
+     */
     protected boolean isAsleep() {
         return sleeping;
     }
 
-    // ---------------------------------- LOKATION, BEVÆGELSE OG EKSISTENS
-    // ---------------------------------------
+    // -------------------- LOKATION, BEVÆGELSE OG EKSISTENS
 
-    // Flytter dyret til et tilfældigt ledigt felt ved siden af sig
+    /**
+     * Flytter dyret til et tilfældigt ledigt felt ved siden af sig.
+     * 
+     * @param world verdenen hvor dyret befinder sig
+     */
     protected void move(World world) {
         Location next = randomFreeTile(world, world.getLocation(this));
         if (next != null) {
@@ -96,8 +152,16 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // Returnerer et tilfældigt ledigt felt ved siden af location, eller null hvis
-    // der ikke er noget
+    /**
+     * Metoden randomFreeTile ser om der er et ledigt felt ved siden af location, og
+     * returnerer et tilfældigt ledigt felt hvis der er.
+     * 
+     * @param world    verdenen dyret befinder sig i.
+     * @param location den lokation dyret befinder sig på når den skal finde en
+     *                 random free tile.
+     * @return et tilfældigt ledigt felt ved siden af dyrets lokation, eller null
+     *         hvis der ikke er noget ledigt felt.
+     */
     protected Location randomFreeTile(World world, Location location) {
         Set<Location> free = world.getEmptySurroundingTiles(location);
         if (free.isEmpty()) {
@@ -107,10 +171,24 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return options.get(random.nextInt(options.size()));
     }
 
+    /**
+     * Metoden distance måler distancen mellem 2 lokationer.
+     * 
+     * @param a den første lokation.
+     * @param b den anden lokation.
+     * @return distancen mellem lokation a og lokation b.
+     */
     protected int distance(Location a, Location b) {
         return Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY()));
     }
 
+    /**
+     * Metoden moveTowards flytter dyret et skridt mod lokationen, for at
+     * komme fra den nuværende lokation, hen til target lokationen.
+     * 
+     * @param world  verdenen dyret befinder sig i.
+     * @param target den lokation dyret gerne vil bevæge sig hen mod.
+     */
     protected void moveTowards(World world, Location target) {
         Location here = world.getLocation(this);
         Location best = null;
@@ -129,20 +207,29 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // Dyret dør af sult eller alderdom. Returnerer true, hvis den døde.
-    protected boolean shallDie(World world) {
-        // Maden er brugt op, eller alderen har nået maksimum
+    /**
+     * Metoden shallDie tjekker om dyret skal dø af sult eller alderdom, eller om
+     * dyret skal leve videre.
+     * 
+     * @return true hvis dyret skal dø, ellers så returner false.
+     */
+    protected boolean shallDie() {
         if (age >= maxAge || energy <= 0) {
             return true;
         }
         return false;
     }
 
+    /**
+     * Metoden deadAnimalToCarcass tager et dyr der er dødt og sletter det helt fra
+     * verden, og sætter et ådsel ind i stedet for det døde dyr.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     */
     protected void deadAnimalToCarcass(World world) {
         if (!isRemoved()) {
             Location l = world.getLocation(this);
 
-            // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
             world.delete(this);
             world.setTile(l, new Carcass(10, false));
 
@@ -151,26 +238,41 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // Fortæller, om dyret er nede i hullet og dermed midlertidigt forsvundet fra
-    // hvad vi kan se
+    /**
+     * Metoden isRemoved fortæller om et dyr er fjernet fra verdenen, eksempelvis
+     * hvis vi vil tjekke om et dyr er dødt eller om et dyr er nede i dets hul.
+     * 
+     * @return true hvis dyret er fjernet fra verdenen, ellers return false.
+     */
     protected boolean isRemoved() {
         return removed;
     }
 
+    /**
+     * Metoden setRemoved sætter dyret til at være removed.
+     * 
+     * @param removed om removed er true eller false på dyret.
+     */
     protected void setRemoved(boolean removed) {
         this.removed = removed;
     }
 
     // ---------------------- ALT MED REPRODUCERE OG NYE UNGER
-    // ------------------------------------------
 
+    /**
+     * Metoden canReproduce tjekker om der er et dyr af samme klasse og at dyret er
+     * voksent på et nabofelt. Hvis der er det kan dyrerne reproducere.
+     * 
+     * @param world verdenen hvor dyret befinder sig.
+     * @return true hvis der er et voksent dyr af samme klasse på et nabofelt,
+     *         ellers return false.
+     */
     protected boolean canReproduce(World world) {
         Location current = world.getLocation(this);
 
         for (Location l : world.getSurroundingTiles(current)) {
             Object o = world.getTile(l);
 
-            // Samme klasse som dyret selv, og voksen
             if (o != null && o.getClass() == this.getClass() && ((Animal) o).isAdult()) {
                 return true;
             }
@@ -178,8 +280,12 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return false;
     }
 
-    // Placerer en unge på et tilfældigt ledigt nabofelt.
-    // Er der ingen ledige felter, bliver der ikke født en unge dette trin
+    /**
+     * Metoden giveBirth gør at dyret føder en ny baby på en af de frie
+     * omkringliggende felter.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     */
     protected void giveBirth(World world) {
         Location spot = randomFreeTile(world, world.getLocation(this));
         if (spot != null) {
@@ -187,6 +293,12 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
+    /**
+     * Den abstrakte metode addBaby gør at et dyr bliver oprettet, og
+     * skal implementeres i alle Animals subklasse.
+     * 
+     * @return et dyr.
+     */
     protected abstract Animal addBaby();
 
 }

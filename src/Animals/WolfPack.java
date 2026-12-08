@@ -3,38 +3,53 @@ package Animals;
 import java.util.ArrayList;
 import Home.WolfHole;
 
-// en flok er 2 ting:
-// - En liste over de ulve, der er medlemmer af flokken
-// - Et fælles hul (wolfHole), som alle flokkens ulve bruger
+/**
+ * 
+ * WolfPack er en klasse der dækker over egenskaberne af en ulveflok. En flok er
+ * en liste over de ulve der er med i flokken, og har et fælles ulvehul
+ * (wolfHole) som ulvene i flokken bruger.
+ */
+
 public class WolfPack {
-    // Alle ulvene i flokken
     private ArrayList<Wolf> wolfPack = new ArrayList<>();
-    // Flokkens fælles hul. Er null, indtil nogen har bygget et
     private WolfHole wolfHole;
 
-    
-    // Tilføjer en ulv til flokken
+    /**
+     * Metoden addMember tilføjer en ulv til en flok.
+     * @param wolf den ulv der skal tilføjes til flokken.
+     */
     public void addMember(Wolf wolf) {
         wolfPack.add(wolf);
     }
 
-    // Fjerner en ulv fra flokken, fx når den dør
+    /**
+     * Metoden removeMember fjerner en ulv fra flokken.
+     * @param wolf den ulv der skal fjernes fra flokken.
+     */
     public void removeMember(Wolf wolf) {
         wolfPack.remove(wolf);
     }
 
-    // Returnerer listen over alle medlemmer
+    /**
+     * Metoden getMembers returnere en liste over alle ulvene i en specifik flok.
+     * @return listen med ulve i flokken.
+     */
     public ArrayList<Wolf> getMembers() {
         return wolfPack;
     }
 
-
-    // Returnerer flokkens hul (null, hvis flokken ikke har et)
+    /**
+     * Metoden getWolfHole returnere flokkens ulvehul.
+     * @return flokkens ulvehul.
+     */
     public WolfHole getWolfHole() {
         return wolfHole;
     }
 
-    // Sætter flokkens hul. Bruges, når en ulv bygger et, og i testene
+    /**
+     * Metoden setWolfHole instantiere et specifikt ulvehul til dens flok.
+     * @param wolfHole den specfikke ulvehul flokken skal sættes til.
+     */
     public void setWolfHole(WolfHole wolfHole) {
         this.wolfHole = wolfHole;
     }

@@ -109,7 +109,7 @@ class TestRabbit {
 
         rabbit.setBurrow(world);
 
-        assertSame(burrow, rabbit.getBurrow(), "Kaninen burde dele hullet ved siden af");
+        assertSame(burrow, rabbit.getHome(), "Kaninen burde dele hullet ved siden af");
         assertEquals(1, countBurrows(), "Kaninen burde ikke have gravet et nyt hul");
     }
 

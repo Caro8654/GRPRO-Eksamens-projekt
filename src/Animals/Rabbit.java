@@ -11,24 +11,31 @@ import itumulator.world.Location;
 import itumulator.world.World;
 import itumulator.executable.DisplayInformation;
 
-// kanin er 2 ting:
-// - Actor: kaninen har en act-metode, som kaldes ved hvert simulationstrin 
-// - DynamicDisplayInformationProvider: kaninen leverer selv sit udseende til det grafiske vindue
-// - (Blocking: andre kan ikke stå på samme felt som kaninen, fordi den ikke implementerer NonBlocking)
+/**
+ * 
+ * Rabbit klassen er en subklasse til Animal, da wolf er et dyr og har egenskaberne et dyr har.
+ */
+
 public class Rabbit extends HomeAnimal {
     private Burrow burrow;
     private Random random = new Random();
 
+    /**
+     * Når der oprettes et nyt dyr sættes maxAge til 100 og voksen alderen sættes
+     * til 20. Derudover starter en kanin ikke med at have et hjem.
+     */
     public Rabbit() {
         // maxAge = 100, voksen fra alder 20
         super(100, 20);
         this.burrow = null;
     }
 
-    // Metode fra DynamicDisplayInformationProvider. Vælger billede efter kaninens
-    // tilstand.
-    // Farven (grå) bruges, hvis billedet ikke findes
-
+    /**
+     * Kaninen har forskellige udseende alt efter om den sover og om den er voksen.
+     * 
+     * @return billede og farve til det vi ser i verdenen.
+     * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()
+     */
     @Override
     public DisplayInformation getInformation() {
         // Sover og er voksen
@@ -49,7 +56,15 @@ public class Rabbit extends HomeAnimal {
         }
     }
 
-    // ------------------- act() bliver kaldt ved hvert skridt. Kaninen gør kun en ting pr. skridt. ------------------------------
+    /**
+     * Alt der står i act er ting der sker for kaninen, eller som der bliver tjekket
+     * for skal ske, for hvert skridt i programmet. Detter er ting som at den bliver
+     * ældre, mister energi, tjekker om kaninen skal dø, om der er noget mad omkring
+     * den elller hvor den skal bevæge sig hen.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     * @see itumulator.simulator.Actor#act(itumulator.world.World)
+     */
     @Override
     public void act(World world) {
         // Tiden går: alder stiger med 1, mad og energi falder med 1
@@ -58,10 +73,8 @@ public class Rabbit extends HomeAnimal {
 
         updateSleeping(world);
 
-        // Tjekker om kaninen dør (sult eller alderdom)
-        if (shallDie(world)) {
+        if (shallDie()) {
             deadAnimalToCarcass(world);
-            // kaninen er død, stop her
             return;
         }
 
@@ -69,39 +82,41 @@ public class Rabbit extends HomeAnimal {
             return;
         }
 
-        // dag: gør én ting, i prioriteret rækkefølge
-        // 1. Spis græs, hvis den kan
         if (hunt(world)) {
             return;
         }
 
-        // 2. Hvis den ikke har et hul, er der 1/10 chance for, at den graver eller
-        // deler et hul
         if (!hasHome() && random.nextInt(10) == 0) {
             setBurrow(world);
             return;
         }
-        // 3. Hvis den kan reproducere, er der 1/10 chance for, at den får en unge
+
         if (canReproduce(world) && random.nextInt(10) == 0) {
             giveBirth(world);
             return;
         }
-        // 4. Ellers flytter den sig
+
         move(world);
     }
 
-    // ------------------------------- Kaninen spiser ------------------------------------------
+    // ---------------------------- KANINEN SPISER
 
+    /**
+     * Hunt-metoden er en metode hvor dyret søger efter græs og spiser det, hvis
+     * kaninen står ovenpå et felt med græs.
+     * 
+     * @see Animals.Animal#hunt(itumulator.world.World)
+     * @param world verdenen som dyret befinder sig i.
+     * @return true hvis dyret fandt noget mad omkring sig, og slog dyret ihjel,
+     *         ellers returner false.
+     */
     @Override
-    // Spiser græs, hvis kaninen står på noget. Returnerer true, hvis den spiste.
     protected boolean hunt(World world) {
         Location current = world.getLocation(this);
 
-        // Tjekker om der ligger et NonBlocking-objekt på kaninens eget felt
         if (world.containsNonBlocking(current)) {
             Object thing = world.getNonBlocking(current);
 
-            // Hvis det er græs: slet græsset, giv kaninen mad og returnér true
             if (thing instanceof Grass) {
                 world.delete(thing);
                 addFoodEnergy();
@@ -111,12 +126,18 @@ public class Rabbit extends HomeAnimal {
         return false;
     }
 
+    /**
+     * Metoden deadAnimalToCarcass sletter det døde dyr og sætter en lille carcass
+     * ind i stedet.
+     * 
+     * @param world verdenen hvor dyret befinder sig.
+     * @see Animals.Animal#deadAnimalToCarcass(itumulator.world.World)
+     */
     @Override
     protected void deadAnimalToCarcass(World world) {
         if (!isRemoved()) {
             Location l = world.getLocation(this);
 
-            // delete fjerner dyret helt fra verdenen, og tilføjer en carcass
             world.delete(this);
             world.setTile(l, new Carcass(5, false));
 
@@ -125,19 +146,28 @@ public class Rabbit extends HomeAnimal {
         }
     }
 
-    // ------------------------------- ALT DER HAR MED DYRETS HJEM AT GØRE ------------------------------------
+    // ------------------------------- ALT DER HAR MED DYRETS HJEM AT GØRE
 
-
-    public Burrow getBurrow() {
+    /**
+     * Metoden getBurrow returnere dyrets hjem.
+     * 
+     * @return hjemmet.
+     */
+    @Override
+    protected Homes getHome() {
         return burrow;
     }
 
-    // Del et hul i nærheden, ellers grav et nyt
+    /**
+     * Metoden setBurrow tjekker om der er et kaninhul omrkign kaninen, hvis der er
+     * det så tildeler den hullet til kaninen. Hvis der ikke er der, så graver
+     * kaninen et nyt hul selv.
+     * 
+     * @param world verdenen som dyret og hullet befinder sig i.
+     */
     public void setBurrow(World world) {
         Location current = world.getLocation(this);
 
-        // Først kigger kaninen på nabofelterne. Er der et hul, bliver det kaninens hul
-        // (deling af hul), og metoden stopper
         for (Location l : world.getSurroundingTiles(current)) {
             if (world.containsNonBlocking(l) && world.getNonBlocking(l) instanceof Burrow) {
                 burrow = (Burrow) world.getNonBlocking(l);
@@ -145,27 +175,23 @@ public class Rabbit extends HomeAnimal {
             }
         }
 
-        // Findes der intet hul i nærheden, og kaninen står på græs, slettes græsset, så
-        // der bliver plads til et hul
         if (world.containsNonBlocking(current) && world.getNonBlocking(current) instanceof Grass) {
             world.delete(world.getNonBlocking(current));
         }
 
-        // Hvis feltet nu ikke har et NonBlocking-objekt, graves et nyt hul på kaninens
-        // felt, og det bliver kaninens hul
         if (!world.containsNonBlocking(current)) {
             burrow = new Burrow();
             world.setTile(current, burrow);
         }
     }
-    
-    @Override
-    protected Homes getHome() {
-        return burrow;
-    }
 
-    // ---------------------------- ALT MED DYRETS EKSISTENS I VERDENEN ----------------------------------
+    // ---------------------------- ALT MED DYRETS EKSISTENS I VERDENEN
 
+    /**
+     * Metoden her opretter en ny kanin unge.
+     * 
+     * @see Animals.Animal#addBaby()
+     */
     @Override
     protected Animal addBaby() {
         return new Rabbit();

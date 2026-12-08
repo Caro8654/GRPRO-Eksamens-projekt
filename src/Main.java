@@ -10,7 +10,7 @@ public class Main {
         
         try{
             //Kalder load i vores egen klasse FileParser. Den læser input-filen, opretter verdenen
-            Program p = WorldLoader.load("week-3/t3-2ab.txt");
+            Program p = WorldLoader.load("week-3/t3-1b.txt");
 
             // Åbner vinduet, hvor verdenen vises grafisk
             p.show();

@@ -1,30 +1,46 @@
 package Animals;
 
 import java.awt.Color;
-
 import java.util.Random;
 
 import Food.Berry;
-import Food.Grass;
-import Food.Carcass;
-import Animals.WolfPack;
 import itumulator.executable.DisplayInformation;
 import itumulator.world.World;
 import itumulator.world.Location;
 
-public class Bear extends Animal{
-    
+/**
+ * Bear klassen er en subklasse til Animal som har et territorie med en radius
+ * på 3 felter fra hvor bjørnene er. Bjørne har intet specifikt hjem som et hul,
+ * men bruger her sit territorie. Bjørnen kan formere sig og spiser bær og
+ * ådsler, og der jager kaniner og ulve.
+ * 
+ */
+
+public class Bear extends Animal {
+    private static final int TERRITORY_RADIUS = 3;
+
     private Location territoryCenter;
     private Random random = new Random();
 
-
+    /**
+     * Når der oprettes en ny bjørn starter den på alder 0, bliver voksen når den er
+     * 20 og dør når den er 100.
+     */
     public Bear() {
         super(100, 20);
     }
 
+    // ----------------------------- Udseende -----------------------------
+
+    /**
+     * Bjørnen har forskellige udseende alt efter om den sover og om den er voksen.
+     * 
+     * @return billede og farve til det vi ser i verdenen.
+     * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()
+     */
     @Override
     public DisplayInformation getInformation() {
-    
+        // Sover og er voksen
         if (isAsleep() && isAdult()) {
             return new DisplayInformation(Color.GRAY, "bear-sleeping");
 
@@ -42,107 +58,137 @@ public class Bear extends Animal{
         }
     }
 
-    @Override 
+    // ----------------------- Ting bjørnen gør hvert skridt -----------------------
+
+    /**
+     * Alt der står i act er ting der sker for bjørnen, eller som der bliver tjekket
+     * for skal ske, for hvert skridt i programmet. Detter er ting som at den bliver
+     * ældre, mister energi, tjekker om bjørnen skal dø, om der er noget mad omkring
+     * den elller hvor den skal bevæge sig hen.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     * @see itumulator.simulator.Actor#act(itumulator.world.World)
+     */
+    @Override
     public void act(World world) {
-        // Tiden går: alder stiger med 1, mad og energi falder med 1
+
         ageEnergy();
         foodEnergy();
 
         updateSleeping(world);
 
-        // Tjekker om bjørnen dør (sult eller alderdom)
-        if (shallDie(world)) {
+        if (shallDie()) {
             deadAnimalToCarcass(world);
-            // bjørnen er død, stop her
             return;
         }
 
-
         if (territoryCenter == null) {
-        territoryCenter = world.getLocation(this);
+            territoryCenter = world.getLocation(this);
         }
 
-        if (world.isNight()){
-            moveHome(world);
+        if (eatCarcass(world)) {
+            return;
+        }
+
+        if (eatBerries(world)) {
             return;
         }
 
         if (hunt(world)) {
-            eatCarcass(world);
             return;
         }
-        
+
         if (canReproduce(world) && random.nextInt(10) == 0) {
             giveBirth(world);
             return;
         }
 
-        move(world);
+        Location here = world.getLocation(this);
+        if (world.isNight() || distance(here, territoryCenter) > TERRITORY_RADIUS) {
+            moveToTerritory(world);
+        } else {
+            move(world);
+        }
     }
 
+    // ----------------------------- Jagt og mad -----------------------------
+
+    /**
+     * Hunt-metoden er en metode hvor dyret søger efter mad eller andre dyr og
+     * dræber
+     * dem.
+     * 
+     * @see Animals.Animal#hunt(itumulator.world.World)
+     * @param world verdenen som dyret befinder sig i.
+     * @return true hvis dyret fandt noget mad omkring sig, og slog dyret ihjel,
+     *         ellers returner false.
+     */
     @Override
     protected boolean hunt(World world) {
-    Location current = world.getLocation(this);
+        Location current = world.getLocation(this);
 
-    // Går alle felter rundt om ulven igennem
-    for (Location l : world.getSurroundingTiles(current)) {
-        // getTile giver det, der står på feltet (null hvis feltet er tomt)
-        Object thing = world.getTile(l);
+        // Går alle felter rundt om bjørnen igennem
+        for (Location l : world.getSurroundingTiles(current)) {
+            Object thing = world.getTile(l);
 
-        if (thing instanceof Rabbit rabbit) {
-            rabbit.deadAnimalToCarcass(world);
-            return true;
+            if (thing instanceof Rabbit rabbit) {
+                rabbit.deadAnimalToCarcass(world);
+                return true;
+            }
 
-        } else if (thing instanceof Wolf wolf) {
-            wolf.deadAnimalToCarcass(world);
-            return true;
-
-        } else if (thing instanceof Grass) {
-            world.delete(thing);
-            addFoodEnergy();
-            return true;
-
-        } else if (thing instanceof Berry && ((Berry) thing).hasBerries()) {
-            ((Berry) thing).eatBerrie();
-            addFoodEnergy();
-            return true;
-        } else if (thing instanceof Carcass) {
-            return true;
+            if (thing instanceof Wolf wolf) {
+                // Ulvens egen deadAnimalToCarcass fjerner den også fra dens flok
+                wolf.deadAnimalToCarcass(world);
+                return true;
+            }
         }
-    }
-    return false;
-}
-
-    private boolean hasHome (World world){
-        // Har bjørnen intet territorium, gør den ikke noget
-        if (territoryCenter == null) {
-            return false;
-        }
-        return true;
+        return false;
     }
 
+    /**
+     * Metoden eatBerries tjekker om der er modne bær på et felt ved siden af
+     * bjørnen.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     * @return true hvis der er bær ved siden af bjørnen den spiser, ellers returner
+     *         false.
+     */
+    private boolean eatBerries(World world) {
+        Location current = world.getLocation(this);
 
-    private void moveHome (World world) {
-        // Har bjørnen intet territorium, gør den ikke noget
-        if (!hasHome(world)) {
-            return;
+        for (Location l : world.getSurroundingTiles(current)) {
+            Object thing = world.getTile(l);
+
+            if (thing instanceof Berry berry && berry.hasBerries()) {
+                berry.eatBerrie();
+                addFoodEnergy();
+                return true;
+            }
         }
-
-        // Finder bjørnens
-        Location here = world.getLocation(this);
-
-        // Allerede fremme
-        if (here.equals(territoryCenter)) {
-            return;
-        }
-
-        // Hullet er ledigt: hop derhen
-        if (world.isTileEmpty(territoryCenter)) {
-            world.move(this, territoryCenter);
-        }
-        // Ellers står der en anden kanin på hullet, og så venter den til næste skridt
+        return false;
     }
 
+    // ----------------------------- TERRITORIE -----------------------------
+
+    /**
+     * Metoden moveToTerritory gør så bjørnen et skridt af gangen bevæger sig mod
+     * sit territorie.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     */
+    private void moveToTerritory(World world) {
+        if (territoryCenter != null) {
+            moveTowards(world, territoryCenter);
+        }
+    }
+
+    // ----------------------------- REPRODUKTON -----------------------------
+
+    /**
+     * Metoden her opretter en ny bjørne unge.
+     * 
+     * @see Animals.Animal#addBaby()
+     */
     @Override
     protected Animal addBaby() {
         return new Bear();
