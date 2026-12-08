@@ -15,11 +15,28 @@ import Home.Burrow;
 import Animals.Bear;
 import Food.Carcass;
 
-
-// FileParser omsætter en input-fil til en færdig verden med aktører og elementer
+/**
+ * Klasse, som indlæser en inputfil og opretter simulationens verden.
+ * Placerer dyr, føde og hjem i verdenen ud fra inputfilens indhold.
+ * Antallet af objekter kan angives som et fast tal eller et interval.
+ *
+ * @see Program
+ * @see World
+ */
 public class WorldLoader {
 
-    // Den tager filens sti og returnerer et Program.
+    /**
+     * Indlæser en inputfil og opretter et Program med en verden.
+     * Verdenens størrelse bestemmes af inputfilens første linje.
+     * De resterende linjer bestemmer typen og antallet af objekter,
+     * som placeres på tilfældige positioner i verdenen.
+     * Ulve fra samme linje placeres i den samme ulveflok.
+     * Kadavere kan oprettes med eller uden svampeinfektion.
+     *
+     * @param path Stien til inputfilen.
+     * @return Det færdige Program med den oprettede verden og dens objekter.
+     * @throws FileNotFoundException Hvis inputfilen ikke findes.
+     */
     public static Program load(String path) throws FileNotFoundException {
         Scanner s = new Scanner(new File(path));
 
@@ -51,10 +68,10 @@ public class WorldLoader {
 
             // Første del er typen: grass, rabbit eller burrow
             String type = input[0].toLowerCase();
-
+            // Undersøger, om inputlinjen angiver et kadaver med svampeinfektion
             boolean hasFungi = input.length > 2 && input[1].equalsIgnoreCase("fungi");
             String amountText;
-
+            // Bestemmer, hvor i inputlinjen antallet af objekter er angivet
             if (hasFungi) {
                 amountText = input[2];
             } else {
@@ -109,7 +126,7 @@ public class WorldLoader {
                 }
             } else if (type.equals("wolf")) {
                 WolfPack pack = new WolfPack();
-                
+
                 for (int i = 0; i < amount; i++) {
                     // Laver en tilfældig position med x og y
                     Location l = new Location(r.nextInt(size), r.nextInt(size));
@@ -122,7 +139,7 @@ public class WorldLoader {
                     // Placerer en ny ulv på det fundne felt
                     w.setTile(l, new Wolf(pack));
                 }
-                
+
             } else if (type.equals("bear")) {
                 for (int i = 0; i < amount; i++) {
                     // Laver en tilfældig position med x og y
@@ -154,20 +171,27 @@ public class WorldLoader {
                     while (!w.isTileEmpty(l)) {
                         l = new Location(r.nextInt(size), r.nextInt(size));
                     }
-                    // Placerer et nyt ådsel på det fundne felt
+                    // Placerer et kadaver med 10 enheder kød og eventuel svampeinfektion
                     w.setTile(l, new Carcass(10, hasFungi));
                 }
             }
         }
-        
+
         s.close();
 
-            // Når alle linjer er læst, returneres det færdige Program til Main
-            return p;
+        // Når alle linjer er læst, returneres det færdige Program til Main
+        return p;
     }
 
-    // Privat hjælpemetode, som kun bruges inde i FileParser, finder et felt uden
-    // noget på jorden
+    /**
+     * Finder en tilfældig position i verdenen, som ikke allerede
+     * indeholder et NonBlocking-objekt, såsom græs eller et hul.
+     *
+     * @param w    Verdenen, hvor positionen skal findes.
+     * @param size Verdenens størrelse.
+     * @param r    Random-objekt, som bruges til at vælge tilfældige positioner.
+     * @return En position uden et NonBlocking-objekt.
+     */
     private static Location findFreeGroundTile(World w, int size, Random r) {
         // Trækker en tilfældig position
         Location l = new Location(r.nextInt(size), r.nextInt(size));

@@ -3,18 +3,27 @@ package Home;
 import itumulator.executable.DisplayInformation;
 import java.awt.Color;
 
-// Et kaninhul er to ting:
-// - NonBlocking: dyr kan stå på hullet uden at der sker noget 
-// - DynamicDisplayInformationProvider: hullet leverer selv sit udseende til det grafiske vindue
+/**
+ * Klasse for et kaninhul, som kan benyttes af kaniner.
+ * Klassen nedarver fra Homes.
+ * Kaninhullet er NonBlocking, så dyr kan stå på samme felt
+ * som hullet.
+ */
 public class Burrow extends Homes {
-    
-    // Metode fra DynamicDisplayInformationProvider. @Override markerer, at den overskriver en metode fra interfacet
+
+    /**
+     * Bestemmer kaninhullets visuelle udseende.
+     * Hvis billedet ikke findes, vises hullet med en sort farve.
+     *
+     * @return Kaninhullets visuelle information.
+     * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()
+     */
     @Override
     public DisplayInformation getInformation() {
-        // Returnerer en sort farve og navnet "hole". Navnet bruges til at finde et billede af et hul,
+        // Returnerer en sort farve og navnet "hole". Navnet bruges til at finde et
+        // billede af et hul,
         // og hvis billedet ikke kan findes, tegnes feltet i stedet med den sorte farve
         return new DisplayInformation(Color.BLACK, "hole-small");
     }
-    
-    
+
 }
