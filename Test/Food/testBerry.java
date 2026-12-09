@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import itumulator.world.Location;
 import itumulator.world.World;
 
-class TestBerry {
+class testBerry {
 
 private World world;
 private Location center;

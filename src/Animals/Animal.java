@@ -9,6 +9,7 @@ import itumulator.world.Location;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import Food.Carcass;
+import Home.Homes;
 
 /**
  * Animal klassen er en abstrakt superklasse som alle dyrerne arver fra. Den
@@ -301,4 +302,131 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
      */
     protected abstract Animal addBaby();
 
+    // ---------------------- DYRERNES HJEM
+
+    /**
+     * getHome er en abstrakt metode som skal implementeres i subklasserne.
+     * 
+     * @return dyrets hjem.
+     */
+    protected Homes getHome() {
+        return null;
+    }
+
+    /**
+     * Returnerer positionen af dyrets hjem, eller null hvis dyret ikke har et.
+     * Som standard er det positionen af dyrets hjem-objekt (hul eller hule).
+     * Dyr uden et hjem-objekt, fx bjørnen, kan overskrive metoden.
+     *
+     * @param world verdenen, dyret befinder sig i
+     * @return positionen af hjemmet, eller null
+     */
+    protected Location getHomeLocation(World world) {
+        if (getHome() == null) {
+            return null;
+        }
+        return world.getLocation(getHome());
+    }
+
+    /**
+     * Metoden hasHome tjekker om dyret overhovedet har et hjem.
+     * 
+     * @return true hvis dyret har et hjem, return false hvis dyret ikke har et
+     *         hjem.
+     */
+    protected boolean hasHome() {
+        return getHome() != null;
+    }
+
+    /**
+     * Metoden standsOnHome tjekker om dyret allerede står ovenpå sit hjem.
+     * 
+     * @param world verdenen dyret befinder sig i.
+     * @return true hvis dyret allerede står på sit hjem, ellers så return false.
+     */
+    protected boolean standsOnHome(World world) {
+        Location home = getHomeLocation(world);
+        if (home == null) {
+            return false;
+        }
+        return world.getLocation(this).equals(home);
+    }
+
+    /**
+     * Metoden moveToHome gør så hvis dyret ikke har et hjem eller allerede står på
+     * sit hjem, så skal der ikke ske noget. Ellers så skal dyret bevæge sig et
+     * skridt mod sit hjem.
+     * 
+     * @param world verden som dyrerne befinder sig i.
+     */
+    protected void moveToHome(World world) {
+        Location home = getHomeLocation(world);
+        if (home == null || standsOnHome(world)) {
+            return;
+        }
+        moveTowards(world, home);
+    }
+
+    /**
+     * Metoden removeAnimal tjekker om dyret står på sit hjem, sover og ikke er
+     * fjernet fra verdenen. Hvis alle er sande fjerner metoden dyret fra verdenen,
+     * så vi får en illusion af, at dyret kravler ned i sit hul.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     */
+    protected void removeAnimal(World world) {
+        if (standsOnHome(world) && isAsleep() && !isRemoved()) {
+            world.remove(this);
+            setRemoved(true);
+        }
+    }
+
+    /**
+     * Metoden wakeUp gør så dyret der er "nede i hullet", kommer op af hullet
+     * igen på en random free tile rundt om hjemmet.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     */
+    private void wakeUp(World world) {
+        Location target = getHomeLocation(world);
+
+        if (world.isTileEmpty(target)) {
+            world.setTile(target, this);
+            setRemoved(false);
+            return;
+        }
+
+        Location spot = randomFreeTile(world, target);
+        if (spot != null) {
+            world.setTile(spot, this);
+            setRemoved(false);
+        }
+    }
+
+    /**
+     * Metoden sleepOrWakeUp tjekker om dyret skal vågne og altså op af sit hul.
+     * 
+     * @param world verdenen som dyret befinder sig i.
+     * @return true hvis dyret enten skal op eller ned i sit hul (altså fjernes fra
+     *         verden midlertidigt), ellers returner false.
+     */
+    protected boolean sleepOrWakeUp(World world) {
+        if (isRemoved()) {
+            if (!isAsleep()) {
+                wakeUp(world);
+            }
+            return true;
+        }
+
+        if (isAsleep()) {
+            if (standsOnHome(world)) {
+                removeAnimal(world);
+            } else {
+                moveToHome(world);
+            }
+            return true;
+        }
+
+        return false;
+    }
 }

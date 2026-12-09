@@ -17,7 +17,7 @@ import Food.Carcass;
  * egenskaberne et dyr har.
  */
 
-public class Wolf extends HomeAnimal {
+public class Wolf extends Animal {
     private WolfPack pack;
     private Random random = new Random();
 

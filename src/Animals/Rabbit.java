@@ -16,7 +16,7 @@ import itumulator.executable.DisplayInformation;
  * Rabbit klassen er en subklasse til Animal, da wolf er et dyr og har egenskaberne et dyr har.
  */
 
-public class Rabbit extends HomeAnimal {
+public class Rabbit extends Animal {
     private Burrow burrow;
     private Random random = new Random();
 
@@ -25,7 +25,6 @@ public class Rabbit extends HomeAnimal {
      * til 20. Derudover starter en kanin ikke med at have et hjem.
      */
     public Rabbit() {
-        // maxAge = 100, voksen fra alder 20
         super(100, 20);
         this.burrow = null;
     }

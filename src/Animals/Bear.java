@@ -30,8 +30,6 @@ public class Bear extends Animal {
         super(100, 20);
     }
 
-    // ----------------------------- Udseende -----------------------------
-
     /**
      * Bjørnen har forskellige udseende alt efter om den sover og om den er voksen.
      * 
@@ -57,8 +55,6 @@ public class Bear extends Animal {
             return new DisplayInformation(Color.GRAY, "bear");
         }
     }
-
-    // ----------------------- Ting bjørnen gør hvert skridt -----------------------
 
     /**
      * Alt der står i act er ting der sker for bjørnen, eller som der bliver tjekket
@@ -86,15 +82,15 @@ public class Bear extends Animal {
             territoryCenter = world.getLocation(this);
         }
 
+        if (hunt(world)) {
+            return;
+        }
+
         if (eatCarcass(world)) {
             return;
         }
 
         if (eatBerries(world)) {
-            return;
-        }
-
-        if (hunt(world)) {
             return;
         }
 
@@ -105,10 +101,11 @@ public class Bear extends Animal {
 
         Location here = world.getLocation(this);
         if (world.isNight() || distance(here, territoryCenter) > TERRITORY_RADIUS) {
-            moveToTerritory(world);
+            moveToHome(world);
         } else {
             move(world);
         }
+
     }
 
     // ----------------------------- Jagt og mad -----------------------------
@@ -171,15 +168,12 @@ public class Bear extends Animal {
     // ----------------------------- TERRITORIE -----------------------------
 
     /**
-     * Metoden moveToTerritory gør så bjørnen et skridt af gangen bevæger sig mod
-     * sit territorie.
-     * 
-     * @param world verdenen som dyret befinder sig i.
+     * @param world verdenen som bjørnens territorie centrum er.
+     * @see Animals.Animal#getHomeLocation(itumulator.world.World)
      */
-    private void moveToTerritory(World world) {
-        if (territoryCenter != null) {
-            moveTowards(world, territoryCenter);
-        }
+    @Override
+    protected Location getHomeLocation(World world) {
+        return territoryCenter;
     }
 
     // ----------------------------- REPRODUKTON -----------------------------
