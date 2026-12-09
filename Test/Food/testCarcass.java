@@ -11,7 +11,7 @@ import itumulator.world.Location;
 import itumulator.world.World;
 import Fungus.Fungi;
 
-public class testCarcass {
+public class TestCarcass {
     private World world;
     private Location center;
     private Carcass carcass;

@@ -1,37 +1,47 @@
 package Food;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import Animals.Rabbit;
 import itumulator.world.Location;
 import itumulator.world.World;
 
-class testGrass {
+class TestGrass {
+
+    private World world;
+    private Location center;
+    private Grass grass;
+
+    @BeforeEach
+    void setUp() {
+        world = new World(10);
+        grass = new Grass();
+        center = new Location(5, 5);
+        world.setTile(center, grass);
+        world.setCurrentLocation(center);
+    }
 
     @Test
     void grassSpread() {
-        int size = 10;
-        World w = new World(10);
-        Grass grass = new Grass();
-        Location start = new Location(2, 2);
-        w.setTile(start, grass);
-        w.setCurrentLocation(start);
-
-        for (int i = 0; i < 1000; i++) {
-            grass.act(w);
+        for (int i = 0; i < 100; i++) {
+            grass.act(world);
         }
 
-        assertTrue(countGrass(w, size) > 1, "Græsset burde have spredt sig efter 100 skridt");
+        assertTrue(countGrass() > 1, "Græsset burde have spredt");
     }
 
-    private int countGrass(World w, int size) {
+    private int countGrass() {
         int count = 0;
+        int size = world.getSize();
         for (int x = 0; x < size; x++) {
             for (int y = 0; y < size; y++) {
                 Location l = new Location(x, y);
-                if (w.containsNonBlocking(l) && w.getNonBlocking(l) instanceof Grass) {
+                if (world.containsNonBlocking(l) && world.getNonBlocking(l) instanceof Grass) {
                     count++;
                 }
             }
@@ -41,80 +51,60 @@ class testGrass {
     }
 
     @Test
-    void grassIsNonBlockingTest() {
-        World w = new World(10);
-        Grass grass = new Grass();
-        Location start = new Location(5, 5);
+    void grassIsNonBlocking() {
         Rabbit rabbit = new Rabbit();
-        w.setTile(start, grass);
-        w.setTile(start, rabbit);
-        w.contains(grass);
-        w.contains(rabbit);
-        assertTrue(w.contains(grass));
-        assertTrue(w.contains(rabbit));
+        world.setTile(center, rabbit);
+
+        assertSame(rabbit, world.getTile(center), "Kaninen burde stå på feltet");
+        assertSame(grass, world.getNonBlocking(center), "Da græs er NonBlocking, burde græsset stadig ligge under kaninen");
     }
 
     @Test
-    void grassDoesNotOverwriteTest() {
-        World w = new World(10);
-        Grass grass1 = new Grass();
+    void grassDoesNotOverwrite() {
         Grass grass2 = new Grass();
-        Location start = new Location(5, 5);
         Location neighbour = new Location(5, 6);
-        w.setTile(start, grass1);
-        w.setTile(neighbour, grass2);
+        world.setTile(neighbour, grass2);
 
-        for (int i = 0; i < 1000; i++) {
-            grass1.act(w);
+        for (int i = 0; i < 100; i++) {
+            grass.act(world);
         }
-        assertTrue(w.contains(grass2));
-        assertTrue(w.getNonBlocking(neighbour) == grass2);
+
+        assertTrue(world.contains(grass2), "Det oprindelige græs på nabofeltet burde stadig findes");
+        assertSame(grass2, world.getNonBlocking(neighbour), "Der burde ikke kunne vokse nyt græs oven på eksisterende græs");
     }
 
     @Test
-    void grassDoesNotSpreadWhenSurroundedTest() {
-        World w = new World(10);
-        Grass grass = new Grass();
-        Location start = new Location(5, 5);
-        w.setTile(start, grass);
-
-        for (Location l : w.getSurroundingTiles(start)) {
-            w.setTile(l, new Grass());
+    void grassDoesNotSpreadWhenSurrounded() {
+        for (Location l : world.getSurroundingTiles(center)) {
+            world.setTile(l, new Grass());
         }
 
-        int before = countGrass(w, 10);
+        int before = countGrass();
 
-        for (int i = 0; i < 1000; i++) {
-            grass.act(w);
+        for (int i = 0; i < 100; i++) {
+            grass.act(world);
         }
 
-        int after = countGrass(w, 10);
+        int after = countGrass();
 
-        assertTrue(before == after);
+        assertEquals(before, after, "Græs kan ikke sprede sig, når der allerede er græs på alle de omkringliggende felter");
     }
 
     @Test
-    void grassSpreadsToNeighbourTest() {
-        World w = new World(10);
-        Grass grass = new Grass();
-        Location start = new Location(5, 5);
-        w.setTile(start, grass);
-
-        for (int i = 0; i < 1000; i++) {
-            grass.act(w);
+    void grassSpreadsToNeighbour() {
+        for (int i = 0; i < 100; i++) {
+            grass.act(world);
         }
 
         int neighbourGrass = 0;
 
-        for (Location l : w.getSurroundingTiles(start)) {
-            if (w.containsNonBlocking(l) &&
-                    w.getNonBlocking(l) instanceof Grass) {
+        for (Location l : world.getSurroundingTiles(center)) {
+            if (world.containsNonBlocking(l) && world.getNonBlocking(l) instanceof Grass) {
                 neighbourGrass++;
             }
         }
 
-        assertTrue(neighbourGrass > 0);
-        assertTrue(countGrass(w, 10) == neighbourGrass + 1);
+        assertTrue(neighbourGrass > 0, "Græs burde sprede sig til mindst et af de omkringliggende felter");
+        assertEquals(neighbourGrass + 1, countGrass(), "Græsset burde kun sprede sig til nabofelterne og ikke længere");
     }
-
 }

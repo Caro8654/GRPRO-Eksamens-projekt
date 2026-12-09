@@ -9,58 +9,59 @@ import org.junit.jupiter.api.Test;
 import itumulator.world.Location;
 import itumulator.world.World;
 
-class testBerry {
+class TestBerry {
 
-private World world;
-private Location center;
-private Berry berry;
+    private World world;
+    private Location center;
+    private Berry berry;
 
-@BeforeEach
-void setUp() {
-    world = new World(10);
-    center = new Location(5, 5);
-    world.setCurrentLocation(center);
-    berry = new Berry();
-    world.setTile(center, berry);
-}
-@Test
-void berryRipeTest() {
-    assertFalse(berry.hasBerries());
-    for (int i = 0; i < 10; i++) {
-        berry.act(world);
+    @BeforeEach
+    void setUp() {
+        world = new World(10);
+        center = new Location(5, 5);
+        world.setCurrentLocation(center);
+        berry = new Berry();
+        world.setTile(center, berry);
     }
 
-    assertTrue(berry.hasBerries());
-}
+    @Test
+    void berryRipe() {
+        assertFalse(berry.hasBerries(), "Busken bør ikke allerede have bær");
+        for (int i = 0; i < 10; i++) {
+            berry.act(world);
+        }
 
-@Test
-void berryHasBeenEaten() {
-    for (int i = 0; i < 10; i++) {
-        berry.act(world);
+        assertTrue(berry.hasBerries(), "Busken burde have bær nu");
     }
 
-    assertTrue(berry.hasBerries());
+    @Test
+    void berryHasBeenEaten() {
+        for (int i = 0; i < 10; i++) {
+            berry.act(world);
+        }
 
-    berry.eatBerrie();
+        assertTrue(berry.hasBerries(), "Busken bør have bær nu");
 
-    assertFalse(berry.hasBerries());
-}
+        berry.eatBerrie();
 
-@Test
-void berryRegrows() {
-    for (int i = 0; i < 10; i++) {
-        berry.act(world);
+        assertFalse(berry.hasBerries(), "Buskens bær burde være spist, og der bør dermed ikke være nogle");
     }
 
-    assertTrue(berry.hasBerries());
+    @Test
+    void berryRegrows() {
+        for (int i = 0; i < 10; i++) {
+            berry.act(world);
+        }
 
-    berry.eatBerrie();
+        assertTrue(berry.hasBerries(), "Busken burde have bær nu");
 
-    assertFalse(berry.hasBerries());
+        berry.eatBerrie();
 
-    for (int i = 0; i < 10; i++) {
-        berry.act(world);
+        assertFalse(berry.hasBerries(), "Busken bør ikke have bær, da de burde være blevet spist");
+
+        for (int i = 0; i < 10; i++) {
+            berry.act(world);
+        }
+        assertTrue(berry.hasBerries(), "Busken burde have groet bærerne tilbage");
     }
-    assertTrue(berry.hasBerries());
-}
 }

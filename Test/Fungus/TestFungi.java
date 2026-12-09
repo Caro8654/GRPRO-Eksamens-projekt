@@ -10,22 +10,18 @@ import Food.Carcass;
 import itumulator.world.World;
 import itumulator.world.Location;
 
-// Tests for Fungi. Hver test opretter en ny verden i setUp()
 public class TestFungi {
     private World world;
     private Location center;
 
-    // ------------------- setUp() kører før hver test
-    // -------------------------------
+
     @BeforeEach
     void setUp() {
-        // Verden på 10x10, og svampen placeres midt i den på (5,5) i de enkelte tests
         world = new World(10);
         center = new Location(5, 5);
         world.setCurrentLocation(center);
     }
 
-    // Stor svamp har maxAge 20, så efter 20 skridt skal den være død og fjernet
     @Test
     void largeFungiDies() {
         Fungi fungi = new Fungi(true);
@@ -38,7 +34,6 @@ public class TestFungi {
         assertFalse(world.contains(fungi), "Den store svamp er ikke død efter 20 skridt");
     }
 
-    // Lille svamp har maxAge 10, så efter 10 skridt skal den være død og fjernet
     @Test
     void smallFungiDies() {
         Fungi fungi = new Fungi(false);
@@ -51,7 +46,6 @@ public class TestFungi {
         assertFalse(world.contains(fungi), "Den lille svamp er ikke død efter 10 skridt");
     }
 
-    // Unhappy test: svampen må ikke dø før den har nået sin maxAge
     @Test
     void largeFungiSurvivesBeforeMaxAge() {
         Fungi fungi = new Fungi(true);
@@ -64,7 +58,6 @@ public class TestFungi {
         assertTrue(world.contains(fungi), "Den store svamp burde stadig leve efter 19 skridt");
     }
 
-    // Unhappy test: den lille svamp må heller ikke dø for tidligt
     @Test
     void smallFungiSurvivesBeforeMaxAge() {
         Fungi fungi = new Fungi(false);
@@ -78,7 +71,7 @@ public class TestFungi {
     }
 
     @Test
-    void fungiSpreadsTest() {
+    void fungiSpreads() {
         Fungi fungi = new Fungi(false);
         Carcass carcass = new Carcass(10, false);
 
@@ -87,11 +80,11 @@ public class TestFungi {
 
         fungi.act(world);
 
-        assertTrue(carcass.carcassHasFungi());
+        assertTrue(carcass.carcassHasFungi(), "Fungi burde have spredt sig til ådslet");
     }
 
     @Test
-    void fungiDoesNotSpreadTest() {
+    void fungiDoesNotSpread() {
         Fungi fungi = new Fungi(false);
         Carcass carcass = new Carcass(10, false);
 
@@ -100,7 +93,7 @@ public class TestFungi {
 
         fungi.act(world);
 
-        assertFalse(carcass.carcassHasFungi());
+        assertFalse(carcass.carcassHasFungi(), "Fungi burde have spredt sig til ådslet");
     }
 
     @Test
@@ -115,7 +108,6 @@ public class TestFungi {
 
         fungi.act(world);
 
-        assertTrue(carcass.carcassHasFungi());
-        assertTrue(carcass2.carcassHasFungi());
+        assertTrue(carcass.carcassHasFungi() && carcass2.carcassHasFungi(), "Fungi burde have spredt sig til alle de omkringliggende ådsler");
     }
 }

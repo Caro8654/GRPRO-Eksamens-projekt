@@ -224,12 +224,6 @@ public class TestWolf {
         assertEquals(new Location(5,4), wolf.nearestPackMember(world), "Ulvene finder ikke den tætteste i flokken");
     }
 
-    // Ikke skrevet endnu
-    @Test 
-    void wolfMovesTowardsClosestPackMember() {
-
-    }
-
     // Ulve fra to forskellige flokke kæmper, og præcis én af dem skal være væk bagefter
     @Test 
     void wolvesFromDifferentPacksFight() {

@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.util.Random;
 
 import Food.Berry;
+import Food.Grass;
 import itumulator.executable.DisplayInformation;
 import itumulator.world.World;
 import itumulator.world.Location;
@@ -90,7 +91,7 @@ public class Bear extends Animal {
             return;
         }
 
-        if (eatBerries(world)) {
+        if (eatPlants(world)) {
             return;
         }
 
@@ -124,7 +125,6 @@ public class Bear extends Animal {
     protected boolean hunt(World world) {
         Location current = world.getLocation(this);
 
-        // Går alle felter rundt om bjørnen igennem
         for (Location l : world.getSurroundingTiles(current)) {
             Object thing = world.getTile(l);
 
@@ -144,13 +144,14 @@ public class Bear extends Animal {
 
     /**
      * Metoden eatBerries tjekker om der er modne bær på et felt ved siden af
-     * bjørnen.
+     * bjørnen, eller græs på feltt hvor bjørnen står. Det er altså en metode der
+     * gør, at bjørnen kan spise planter.
      * 
      * @param world verdenen som dyret befinder sig i.
      * @return true hvis der er bær ved siden af bjørnen den spiser, ellers returner
      *         false.
      */
-    private boolean eatBerries(World world) {
+    private boolean eatPlants(World world) {
         Location current = world.getLocation(this);
 
         for (Location l : world.getSurroundingTiles(current)) {
@@ -161,6 +162,12 @@ public class Bear extends Animal {
                 addFoodEnergy();
                 return true;
             }
+        }
+
+        if (world.containsNonBlocking(current) && world.getNonBlocking(current) instanceof Grass) {
+            world.delete(world.getNonBlocking(current));
+            addFoodEnergy();
+            return true;
         }
         return false;
     }

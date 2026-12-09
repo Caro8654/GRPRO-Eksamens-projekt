@@ -67,7 +67,7 @@ public class TestBear {
     @Test
     void bearEatsGrass() {
         Grass grass = new Grass();
-        world.setTile(new Location(5,4), grass);
+        world.setTile(new Location(5,5), grass);
         bear.act(world);
 
         assertFalse(world.contains(grass), "Bjørnen har ikke spist græsset");
