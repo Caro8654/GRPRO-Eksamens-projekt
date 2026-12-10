@@ -41,19 +41,15 @@ public class Wolf extends Animal {
      */
     @Override
     public DisplayInformation getInformation() {
-        // Sover og er voksen
         if (isAsleep() && isAdult()) {
             return new DisplayInformation(Color.GRAY, "wolf-sleeping");
 
-            // Sover og er ung
         } else if (isAsleep() && !isAdult()) {
             return new DisplayInformation(Color.GRAY, "wolf-small-sleeping");
 
-            // Vågen og ung
         } else if (!isAdult()) {
             return new DisplayInformation(Color.GRAY, "wolf-small");
 
-            // Vågen og voksen
         } else {
             return new DisplayInformation(Color.GRAY, "wolf");
         }
@@ -109,7 +105,6 @@ public class Wolf extends Animal {
         } else {
             move(world);
         }
-
     }
 
     /**
@@ -124,9 +119,7 @@ public class Wolf extends Animal {
     protected boolean hunt(World world) {
         Location current = world.getLocation(this);
 
-        // Går alle felter rundt om ulven igennem
         for (Location l : world.getSurroundingTiles(current)) {
-            // getTile giver det, der står på feltet (null hvis feltet er tomt)
             Object thing = world.getTile(l);
 
             if (thing instanceof Rabbit rabbit) {

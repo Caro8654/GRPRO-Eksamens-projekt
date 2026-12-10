@@ -39,19 +39,15 @@ public class Bear extends Animal {
      */
     @Override
     public DisplayInformation getInformation() {
-        // Sover og er voksen
         if (isAsleep() && isAdult()) {
             return new DisplayInformation(Color.GRAY, "bear-sleeping");
 
-            // Sover og er ung
         } else if (isAsleep() && !isAdult()) {
             return new DisplayInformation(Color.GRAY, "bear-small-sleeping");
 
-            // Vågen og ung
         } else if (!isAdult()) {
             return new DisplayInformation(Color.GRAY, "bear-small");
 
-            // Vågen og voksen
         } else {
             return new DisplayInformation(Color.GRAY, "bear");
         }
@@ -134,7 +130,6 @@ public class Bear extends Animal {
             }
 
             if (thing instanceof Wolf wolf) {
-                // Ulvens egen deadAnimalToCarcass fjerner den også fra dens flok
                 wolf.deadAnimalToCarcass(world);
                 return true;
             }

@@ -179,7 +179,6 @@ public class WorldLoader {
 
         s.close();
 
-        // Når alle linjer er læst, returneres det færdige Program til Main
         return p;
     }
 
@@ -193,16 +192,12 @@ public class WorldLoader {
      * @return En position uden et NonBlocking-objekt.
      */
     private static Location findFreeGroundTile(World w, int size, Random r) {
-        // Trækker en tilfældig position
+   
         Location l = new Location(r.nextInt(size), r.nextInt(size));
 
-        // Så længe feltet allerede indeholder et NonBlocking-objekt (fx græs eller et
-        // hul), trækkes en ny position. Det sikrer, at to ting på jorden ikke placeres
-        // oven på hinanden
         while (w.containsNonBlocking(l)) {
             l = new Location(r.nextInt(size), r.nextInt(size));
         }
-        // Returnerer den frie position
         return l;
     }
 

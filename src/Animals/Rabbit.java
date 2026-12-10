@@ -37,19 +37,15 @@ public class Rabbit extends Animal {
      */
     @Override
     public DisplayInformation getInformation() {
-        // Sover og er voksen
         if (isAsleep() && isAdult()) {
             return new DisplayInformation(Color.GRAY, "rabbit-sleeping");
 
-            // Sover og er ung
         } else if (isAsleep() && !isAdult()) {
             return new DisplayInformation(Color.GRAY, "rabbit-small-sleeping");
 
-            // Vågen og ung
         } else if (!isAdult()) {
             return new DisplayInformation(Color.GRAY, "rabbit-small");
 
-            // Vågen og voksen
         } else {
             return new DisplayInformation(Color.GRAY, "rabbit-large");
         }
@@ -66,7 +62,6 @@ public class Rabbit extends Animal {
      */
     @Override
     public void act(World world) {
-        // Tiden går: alder stiger med 1, mad og energi falder med 1
         ageEnergy();
         foodEnergy();
 

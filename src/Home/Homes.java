@@ -15,7 +15,4 @@ import itumulator.world.NonBlocking;
  * @see WolfHole
  */
 public abstract class Homes implements NonBlocking, DynamicDisplayInformationProvider {
-    // Denne superklasse er of dyrernes hjem
-    // Klassen er tom da klassen funegre til at danne en fælles type for Burrow og
-    // WolfHole
 }

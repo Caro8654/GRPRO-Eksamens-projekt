@@ -50,32 +50,21 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
     private void grassSpread(World world) {
         Random r = new Random();
 
-        // r.nextInt(30) giver et tal fra 0 til 29. Kun når tallet er 0 (1 ud af 30
-        // gange) fortsætter koden.
-        // Ellers afsluttes metoden med return, og græsset gør ingenting
         if (r.nextInt(30) != 0) {
             return;
         }
 
-        // Finder græssets egen position i verdenen. this er det aktuelle græsobjekt
         Location here = world.getLocation(this);
-        // Tom liste til de nabofelter.
         List<Location> free = new ArrayList<>();
 
-        // Går igennem alle nabofelter rundt om græsset
         for (Location l : world.getSurroundingTiles(here)) {
-            // Hvis feltet ikke allerede indeholder et NonBlocking-objekt (fx andet græs
-            // eller et hul), er det ledigt og tilføjes til listen
             if (!world.containsNonBlocking(l)) {
                 free.add(l);
             }
         }
 
-        // Kun hvis der er mindst ét ledigt nabofelt, går koden videre
         if (!free.isEmpty()) {
-            // Vælger tilfældigt ét af de ledige felter fra listen
             Location l = free.get(r.nextInt(free.size()));
-            // Placerer nyt græs på det valgte felt.
             world.setTile(l, new Grass());
         }
     }

@@ -12,16 +12,12 @@ public class Main {
     public static void main(String[] args){
         
         try{
-            //Kalder load i vores egen klasse FileParser. Den læser input-filen, opretter verdenen
             Program p = WorldLoader.load("week-3/t3-2ab.txt");
 
-            // Åbner vinduet, hvor verdenen vises grafisk
             p.show();
 
-            // Starter simulationen.
             p.simulate();
 
-            // Fanger fejlen, hvis input-filen ikke findes
         } catch (FileNotFoundException e) {
             System.out.println("File not found");
         }
