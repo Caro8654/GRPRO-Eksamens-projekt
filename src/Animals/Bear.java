@@ -18,7 +18,7 @@ import itumulator.world.Location;
  */
 
 public class Bear extends Animal {
-    private static final int TERRITORY_RADIUS = 3;
+    private static int territoryRadius = 3;
 
     private Location territoryCenter;
     private Random random = new Random();
@@ -101,7 +101,7 @@ public class Bear extends Animal {
         }
 
         Location here = world.getLocation(this);
-        if (world.isNight() || distance(here, territoryCenter) > TERRITORY_RADIUS) {
+        if (world.isNight() || distance(here, territoryCenter) > territoryRadius) {
             moveToHome(world);
         } else {
             move(world);
