@@ -32,7 +32,7 @@ public class Bear extends Animal {
     }
 
     /**
-     * Bjørnen har forskellige udseende alt efter om den sover og om den er voksen.
+     * Bjørnen har forskellige udseende aAlt efter om den sover og om den er voksen.
      * 
      * @return billede og farve til det vi ser i verdenen.
      * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()

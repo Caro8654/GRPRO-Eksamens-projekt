@@ -44,6 +44,10 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
      */
     @Override
     public void act(World world) {
+        grassSpread(world);
+    }
+
+    private void grassSpread(World world) {
         Random r = new Random();
 
         // r.nextInt(30) giver et tal fra 0 til 29. Kun når tallet er 0 (1 ud af 30

@@ -21,7 +21,7 @@ import Home.Homes;
  * 
  */
 
-public abstract class Animal implements Actor, DynamicDisplayInformationProvider {
+public abstract class Animal implements Actor, DynamicDisplayInformationProvider{
     private int age;
     private int energy;
     private int maxAge;
